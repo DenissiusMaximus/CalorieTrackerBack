@@ -7,7 +7,7 @@ public partial class RecipeEntry
 {
     public int Id { get; set; }
 
-    public int? RecipeId { get; set; }
+    public int RecipeId { get; set; }
 
-    public int? MealEntryId { get; set; }
+    public int MealEntryId { get; set; }
 }
