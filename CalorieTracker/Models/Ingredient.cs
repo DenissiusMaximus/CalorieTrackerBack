@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-
+using System.ComponentModel.DataAnnotations;
 namespace CalorieTracker.Models;
 
 public partial class Ingredient
@@ -11,5 +11,6 @@ public partial class Ingredient
 
     public int FoodItemId { get; set; }
 
+    [Required]
     public decimal WeightGrams { get; set; }
 }
