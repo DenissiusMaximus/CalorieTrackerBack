@@ -12,7 +12,6 @@ public partial class MealEntry
     [BindNever]
     public int UserId { get; set; }
     
-    [Range(1, 20000, ErrorMessage = "Weight must be between 1 and 20000 grams")]
     public decimal WeightGrams { get; set; }
     
     public int MealTypeId { get; set; }
