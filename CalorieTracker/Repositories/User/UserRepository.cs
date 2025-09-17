@@ -1,5 +1,5 @@
-﻿using System.Security.Cryptography;
-using CalorieTracker.Data;
+﻿using System.Data;
+using System.Security.Cryptography;
 using CalorieTracker.Models;
 using Dapper;
 
@@ -7,18 +7,18 @@ namespace CalorieTracker.Repositories;
 
 public class UserRepository : IUserRepository
 {
-    private DataAccess _dataAccess;
+    private IDbConnection _db;
     
-    public UserRepository(DataAccess dataAccess)
+    public UserRepository(IDbConnection db)
     {
-        _dataAccess = dataAccess;
+        _db = db;
     }
 
     public async Task<User?> GetByLogin(string login)
     {
-        using var connection = _dataAccess.GetConnection();
+        // using var connection = _dataAccess.GetConnection();
         var sql = "SELECT id, login, password_hash AS PasswordHash, salt FROM [User] WHERE login = @login";
-        var result = await connection.QueryFirstOrDefaultAsync<User>(sql, new { login });
+        var result = await _db.QueryFirstOrDefaultAsync<User>(sql, new { login });
         return result;
        
     }
@@ -26,11 +26,11 @@ public class UserRepository : IUserRepository
     public async Task<User?> CreateUser(string login, string password)
     {
         string passwordHash = HashAlgorithms.HashPassword(password, out string stringSalt);
-        using var connection = _dataAccess.GetConnection();
+        // using var connection = _dataAccess.GetConnection();
         
         var sql = "INSERT INTO [User] (login, password_hash, salt) VALUES (@login, @passwordHash, @stringSalt)";
         
-        var result = await connection.ExecuteAsync(sql, new { login, passwordHash, stringSalt });
+        var result = await _db.ExecuteAsync(sql, new { login, passwordHash, stringSalt });
         
         return result > 0 ? await GetByLogin(login) : null;
         
@@ -51,11 +51,11 @@ public class UserRepository : IUserRepository
         if(!await ValidateUser(login, password))
             throw new Exception("Invalid password");
         
-        using var connection = _dataAccess.GetConnection();
+        // using var connection = _dataAccess.GetConnection();
         
         var sql = "DELETE FROM [User] WHERE login = @login";
         
-        var result = await connection.ExecuteAsync(sql, new { login });
+        var result = await _db.ExecuteAsync(sql, new { login });
         
         return result > 0 ? await GetByLogin(login) : null;
     }
