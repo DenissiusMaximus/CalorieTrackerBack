@@ -1,0 +1,11 @@
+﻿using CalorieTracker.Models;
+
+namespace CalorieTracker.Repositories;
+
+public interface IUserRepository
+{
+    Task<User?> GetByLogin(string login);
+    Task<User?> CreateUser(string login, string password);
+    Task<bool> ValidateUser(string login, string password);
+    Task<User?> DeleteUser(string login, string password);
+}
