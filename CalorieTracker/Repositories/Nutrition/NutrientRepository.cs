@@ -39,7 +39,8 @@ namespace CalorieTracker.Repositories.Nutrition
 
         public async Task<Nutrient?> GetByFoodItemIdAsync(int id)
         {
-            var sql = @"SELECT * FROM Nutrient WHERE food_item_id = @id";
+            var sql = @"SELECT id, fat, protein, carbohydrates, food_item_id AS FoodItemId 
+                FROM Nutrient WHERE food_item_id = @id";
 
             try
             {
