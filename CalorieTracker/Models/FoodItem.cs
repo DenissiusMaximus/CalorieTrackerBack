@@ -10,6 +10,7 @@ public partial class FoodItem
     public int Id { get; set; }
 
     [Required(ErrorMessage = "The name of food is required")]
+    [MaxLength(255)]
     public string Name { get; set; } = null!;
 
     [BindNever]
