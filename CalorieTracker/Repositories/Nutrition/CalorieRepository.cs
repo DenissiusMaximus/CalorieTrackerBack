@@ -14,19 +14,22 @@ namespace CalorieTracker.Repositories.Nutrition
         }
 
 
-        public async Task CreateAsync(Calorie entity)
+        public async Task<Calorie> CreateAsync(Calorie calorie)
         {
-            var sql = @"
-                INSERT INTO Calorie (calorie_amount, food_item_id)
+            var sql = @"INSERT INTO Calorie (calorie_amount, food_item_id)
                 VALUES (@calorie_amount, @food_item_id)";
 
             try
             {
-                await _db.ExecuteAsync(sql, new
+                var id = await _db.ExecuteAsync(sql, new
                 {
-                    calorie_amount = entity.СalorieAmount,
-                    food_item_id = entity.FoodItemId
+                    calorie_amount = calorie.СalorieAmount,
+                    food_item_id = calorie.FoodItemId
                 });
+
+                calorie.Id = Convert.ToInt32(id);
+
+                return calorie;
             }
             catch (Exception ex)
             {
@@ -51,21 +54,30 @@ namespace CalorieTracker.Repositories.Nutrition
         }
 
 
-        public async Task UpdateAsync(Calorie entity)
+        public async Task<Calorie> UpdateAsync(Calorie calorie)
         {
             var sql = @"UPDATE Calorie
                 SET calorie_amount = @calorie_amount
                 WHERE id = @id";
 
-            var affected = await _db.ExecuteAsync(sql, new
+            try
             {
-                calorie_amount = entity.СalorieAmount,
-                id = entity.Id
-            });
+                var affected = await _db.ExecuteAsync(sql, new
+                {
+                    calorie_amount = calorie.СalorieAmount,
+                    id = calorie.Id
+                });
 
-            if (affected == 0)
+                if (affected == 0)
+                {
+                    throw new Exception($"No calorie found with id {calorie.Id}");
+                }
+
+                return calorie;
+            }
+            catch (Exception ex)
             {
-                throw new Exception($"No calorie found with id {entity.Id}");
+                throw new Exception("Failed to update calorie", ex);
             }
         }
     }
