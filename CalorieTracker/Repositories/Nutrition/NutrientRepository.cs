@@ -14,21 +14,24 @@ namespace CalorieTracker.Repositories.Nutrition
         }
 
 
-        public async Task CreateAsync(Nutrient entity)
+        public async Task<Nutrient> CreateAsync(Nutrient nutrient)
         {
-            var sql = @"
-                INSERT INTO Nutrient (fat, protein, carbohydrates, food_item_id)
+            var sql = @"INSERT INTO Nutrient (fat, protein, carbohydrates, food_item_id)
                 VALUES (@fat, @protein, @carbohydrates, @food_item_id)";
 
             try
             {
-                await _db.ExecuteAsync(sql, new
+                var id = await _db.ExecuteAsync(sql, new
                 {
-                    fat = entity.Fat,
-                    protein = entity.Protein,
-                    carbohydrates = entity.Carbohydrates,
-                    food_item_id = entity.FoodItemId
+                    fat = nutrient.Fat,
+                    protein = nutrient.Protein,
+                    carbohydrates = nutrient.Carbohydrates,
+                    food_item_id = nutrient.FoodItemId
                 });
+
+                nutrient.Id = Convert.ToInt32(id);
+
+                return nutrient;
             }
             catch (Exception ex)
             {
@@ -53,7 +56,7 @@ namespace CalorieTracker.Repositories.Nutrition
         }
 
 
-        public async Task UpdateAsync(Nutrient entity)
+        public async Task<Nutrient> UpdateAsync(Nutrient nutrient)
         {
             var sql = @"UPDATE Nutrient
                 SET fat = @fat,
@@ -61,17 +64,26 @@ namespace CalorieTracker.Repositories.Nutrition
                 carbohydrates = @carbohydrates
                 WHERE id = @id";
 
-            var affected = await _db.ExecuteAsync(sql, new
+            try
             {
-                fat = entity.Fat,
-                protein = entity.Protein,
-                carbohydrates = entity.Carbohydrates,
-                id = entity.Id
-            });
+                var affected = await _db.ExecuteAsync(sql, new
+                {
+                    fat = nutrient.Fat,
+                    protein = nutrient.Protein,
+                    carbohydrates = nutrient.Carbohydrates,
+                    id = nutrient.Id
+                });
 
-            if (affected == 0)
+                if (affected == 0)
+                {
+                    throw new Exception($"No nutrient found with id {nutrient.Id}");
+                }
+
+                return nutrient;
+            }
+            catch (Exception ex)
             {
-                throw new Exception($"No nutrient found with id {entity.Id}");
+                throw new Exception("Failed to update nutrient", ex);
             }
         }
     }
