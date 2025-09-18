@@ -1,6 +1,6 @@
 ﻿using System.Data;
-using System.Security.Cryptography;
 using CalorieTracker.Models;
+using CalorieTracker.Services;
 using Dapper;
 
 namespace CalorieTracker.Repositories;
@@ -18,7 +18,6 @@ public class UserRepository : IUserRepository
     {
         try
         {
-            // using var connection = _dataAccess.GetConnection();
             var sql = "SELECT id, login, password_hash AS PasswordHash, salt FROM [User] WHERE login = @login";
             var result = await _db.QueryFirstOrDefaultAsync<User>(sql, new { login });
             
@@ -35,8 +34,7 @@ public class UserRepository : IUserRepository
     {
         try
         {
-            string passwordHash = HashAlgorithms.HashPassword(password, out string stringSalt);
-            // using var connection = _dataAccess.GetConnection();
+            string passwordHash = HashAlgorithmService.HashPassword(password, out string stringSalt);
             
             var sql = "INSERT INTO [User] (login, password_hash, salt) VALUES (@login, @passwordHash, @stringSalt)";
             
@@ -51,20 +49,27 @@ public class UserRepository : IUserRepository
         
     }
 
-    public async Task<bool> ValidateUser(string login, string password)
+    public async Task<User?> ValidateUser(string login, string password)
     {
         try
         {
             var user = await GetByLogin(login);
             
-            if (user.PasswordHash == null || user.Salt == null)
-                throw new Exception("PasswordHash or Salt is null");
-            
-            return HashAlgorithms.VerifyPassword(password, user.Salt, user.PasswordHash);
+            if (user.Salt == null)
+                throw new Exception("Salt is null");
+
+            if (HashAlgorithmService.VerifyPassword(password, user.Salt, user.PasswordHash))
+            {
+                return user;
+            }
+            else
+            {
+                throw new Exception("Invalid password or username");
+            }
         }
         catch
         {
-            throw new Exception("Failed create user");
+            throw new Exception("Error validating user");
         }
     }
 
@@ -72,10 +77,8 @@ public class UserRepository : IUserRepository
     {
         try
         {
-            if(!await ValidateUser(login, password))
+            if(await ValidateUser(login, password) is null)
                 throw new Exception("Invalid password");
-            
-            // using var connection = _dataAccess.GetConnection();
             
             var sql = "DELETE FROM [User] WHERE login = @login";
             
@@ -85,32 +88,7 @@ public class UserRepository : IUserRepository
         }
         catch
         {
-            throw new Exception("Failed create user");
+            throw new Exception("Error deleting user");
         }
-    }
-}
-
-public static class HashAlgorithms
-{
-    public static string HashPassword(string password, out string stringSalt)
-    {
-        byte[] salt = RandomNumberGenerator.GetBytes(16);
-        stringSalt = Convert.ToBase64String(salt);
-        
-        var hash = Rfc2898DeriveBytes.Pbkdf2(
-            password, 
-            salt, 
-            iterations: 100_000, 
-            HashAlgorithmName.SHA256, 
-            32); 
-        return Convert.ToBase64String(hash);
-    }
-    
-    public static bool VerifyPassword(string password, string salt, string hash)
-    {
-        byte[] saltBytes = Convert.FromBase64String(salt);
-        
-        var hashToCheck = Rfc2898DeriveBytes.Pbkdf2(password, saltBytes, 100_000, HashAlgorithmName.SHA256, 32);
-        return hashToCheck.SequenceEqual(Convert.FromBase64String(hash));
     }
 }
