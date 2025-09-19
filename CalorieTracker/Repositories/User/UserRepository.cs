@@ -64,7 +64,7 @@ public class UserRepository : IUserRepository
             }
             else
             {
-                throw new Exception("Invalid password or username");
+                return null;
             }
         }
         catch
