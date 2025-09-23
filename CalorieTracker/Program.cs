@@ -14,6 +14,7 @@ builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<UserType>();
+builder.Services.AddScoped<UserAuthType>();
 
 builder.Services.AddScoped<JwtService>();
 

@@ -11,7 +11,7 @@ public partial class CalorieTrackerMutation
     {
         var repo = new UserRepository(_db);
         
-        FieldAsync<UserType>(
+        FieldAsync<UserAuthType>(
             name: "userRegistration",
             arguments: new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
@@ -22,11 +22,11 @@ public partial class CalorieTrackerMutation
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
                 
-                var result = await repo.CreateUser(login, password);
+                var user = await repo.CreateUser(login, password);
                 
-                var token = _jwtService.GenerateToken(result.Id);
+                var token = _jwtService.GenerateToken(user.Id);
                 
-                return result;
+                return new {user, token};
             }
         );
     }
