@@ -29,5 +29,42 @@ public partial class CalorieTrackerMutation
                 return new {user, token};
             }
         );
+        
+        FieldAsync<UserAuthType>(
+            name: "userLogin",
+            arguments: new QueryArguments(
+                new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
+                new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
+            ),
+            resolve: async context =>
+            {
+                var login = context.GetArgument<string>("login");
+                var password = context.GetArgument<string>("password");
+                
+                var user = await repo.ValidateUser(login, password);
+                
+                var token = _jwtService.GenerateToken(user.Id);
+                
+                return new {user, token};
+            }
+        );
+        
+        //TEST
+        FieldAsync<StringGraphType>(
+            name: "testToken",
+            resolve: async context =>
+            {
+                var token = GetCurrentUser();
+                
+                return token;
+            }
+        );
+        
+    }
+    
+    public string GetCurrentUser()
+    {
+        var token = _httpContextAccessor.HttpContext.Items["JwtToken"] as string;
+        return token ?? "No token";
     }
 }

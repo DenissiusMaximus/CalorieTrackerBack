@@ -29,8 +29,20 @@ builder.Services.AddGraphQL(b => b
     .AddSystemTextJson()
     .AddDataLoader());
 
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
+
+app.Use(async (context, next) =>
+{
+    var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
+    if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
+    {
+        var token = authHeader.Substring("Bearer ".Length);
+        context.Items["JwtToken"] = token;
+    }
+    await next();
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -44,6 +56,8 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.UseGraphQL();
+
 app.UseGraphQLGraphiQL();
+app.UseGraphQLAltair();
 
 app.Run();
