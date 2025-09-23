@@ -58,6 +58,6 @@ app.UseAuthorization();
 app.UseGraphQL();
 
 app.UseGraphQLGraphiQL();
-app.UseGraphQLAltair();
+// app.UseGraphQLAltair();
 
 app.Run();
