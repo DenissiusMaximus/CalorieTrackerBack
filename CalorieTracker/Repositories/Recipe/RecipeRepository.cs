@@ -5,7 +5,7 @@ using System.Data;
 
 namespace CalorieTracker.Repositories
 {
-    public class RecipeRepository: IRecipeRepository
+    public class RecipeRepository : IRecipeRepository
     {
         private readonly IDbConnection _db;
 
@@ -17,7 +17,7 @@ namespace CalorieTracker.Repositories
 
         public async Task<Recipe> CreateAsync(Recipe recipe)
         {
-            string sql = @"INSERT INTO Recipes (Name, Description, UserId)
+            string sql = @"INSERT INTO Recipe (name, description, user_id)
                            VALUES (@Name, @Description, @UserId);
                            SELECT LAST_INSERT_ID();";
 
@@ -29,15 +29,15 @@ namespace CalorieTracker.Repositories
 
         public async Task<Recipe?> GetByIdAsync(int id)
         {
-            string sql = "SELECT * FROM Recipes WHERE Id = @Id;";
+            string sql = "SELECT * FROM Recipe WHERE id = @Id;";
             return await _db.QuerySingleOrDefaultAsync<Recipe>(sql, new { Id = id });
         }
 
         public async Task<Recipe> UpdateAsync(Recipe recipe)
         {
-            string sql = @"UPDATE Recipes
-                           SET Name = @Name, Description = @Description
-                           WHERE Id = @Id AND UserId = @UserId;";
+            string sql = @"UPDATE Recipe
+                           SET name = @Name, description = @Description
+                           WHERE id = @Id AND user_id = @UserId;";
 
             var affected = await _db.ExecuteAsync(sql, new { recipe.Name, recipe.Description, recipe.Id, recipe.UserId });
 
@@ -51,8 +51,8 @@ namespace CalorieTracker.Repositories
 
         public async Task<Recipe> DeleteAsync(int id, int userId)
         {
-            string sql = @"DELETE FROM Recipes
-                           WHERE Id = @Id AND UserId = @UserId;";
+            string sql = @"DELETE FROM Recipe
+                           WHERE id = @Id AND user_id = @UserId;";
 
             Recipe? recipe = await GetByIdAsync(id);
 
@@ -69,6 +69,52 @@ namespace CalorieTracker.Repositories
             }
 
             return recipe;
+        }
+
+        public async Task<IEnumerable<Ingredient>> GetIngridientsAsync(int recipeId)
+        {
+            string sql = "SELECT * FROM Ingredient WHERE recipe_id = @RecipeId;";
+            return await _db.QueryAsync<Ingredient>(sql, new { RecipeId = recipeId });
+        }
+
+        public async Task<Ingredient?> GetIngridientByIdAsync(int id, int recipeId)
+        {
+            string sql = "SELECT * FROM Ingredient WHERE id = @Id AND recipe_id = @RecipeId;";
+            return await _db.QuerySingleOrDefaultAsync<Ingredient>(sql, new { Id = id, RecipeId = recipeId });
+        }
+
+        public async Task<Ingredient> AddIngridientAsync(Ingredient ingredient)
+        {
+            string sql = @"INSERT INTO Ingredient (recipe_id, food_item_id, weight_grams)
+                           VALUES (@RecipeId, @FoodItemId, @WeightGrams);
+                           SELECT LAST_INSERT_ID();";
+
+            var id = await _db.ExecuteScalarAsync(sql, new { ingredient.RecipeId, ingredient.FoodItemId, ingredient.WeightGrams }) ?? throw new Exception("Failed to retrieve the inserted ingredient id");
+            ingredient.Id = Convert.ToInt32(id);
+
+            return ingredient;
+        }
+
+        public async Task<Ingredient> RemoveIngridientAsync(int id, int recipeId)
+        {
+            string sql = @"DELETE FROM Ingredient
+                           WHERE id = @Id AND recipe_id = @RecipeId;";
+
+            Ingredient? ingredient = await GetIngridientByIdAsync(id, recipeId);
+
+            if (ingredient == null)
+            {
+                throw new Exception("No ingredient found to delete");
+            }
+
+            var affected = await _db.ExecuteAsync(sql, new { Id = id, RecipeId = recipeId });
+
+            if (affected == 0)
+            {
+                throw new Exception("No ingredient found to delete");
+            }
+
+            return ingredient;
         }
     }
 }

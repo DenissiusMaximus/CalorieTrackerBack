@@ -15,21 +15,21 @@ namespace CalorieTracker.Repositories
 
         public async Task<IEnumerable<MealType>> GetAllAsync(int userId)
         {
-            string sql = "SELECT * FROM MealTypes WHERE UserId = @UserId;";
+            string sql = "SELECT * FROM Meal_Type WHERE user_id = @UserId;";
 
             return await _db.QueryAsync<MealType>(sql, new { UserId = userId });
         }
 
         public async Task<MealType?> GetByIdAsync(int id)
         {
-            string sql = "SELECT * FROM MealTypes WHERE Id = @Id;";
+            string sql = "SELECT * FROM Meal_Type WHERE id = @Id;";
 
             return await _db.QuerySingleOrDefaultAsync<MealType>(sql, new { Id = id });
         }
 
         public async Task<MealType> CreateAsync(MealType mealType)
         {
-            string sql = @"INSERT INTO MealTypes (Name, UserId)
+            string sql = @"INSERT INTO Meal_Types (name, user_id)
                            VALUES (@Name, @UserId);
                            SELECT LAST_INSERT_ID();";
 
@@ -41,9 +41,9 @@ namespace CalorieTracker.Repositories
 
         public async Task<MealType> UpdateAsync(MealType mealType)
         {
-            string sql = @"UPDATE MealTypes
-                           SET Name = @Name
-                           WHERE Id = @Id AND UserId = @UserId;";
+            string sql = @"UPDATE Meal_Type
+                           SET name = @Name
+                           WHERE id = @Id AND user_id = @UserId;";
 
             var affected = await _db.ExecuteAsync(sql, new { mealType.Name, mealType.Id, mealType.UserId });
 
@@ -57,8 +57,8 @@ namespace CalorieTracker.Repositories
 
         public async Task<MealType> DeleteAsync(int id, int userId)
         {
-            string sql = @"DELETE FROM MealTypes
-                           WHERE Id = @Id AND UserId = @UserId;";
+            string sql = @"DELETE FROM Meal_Type
+                           WHERE id = @Id AND user_id = @UserId;";
 
             MealType? mealType = await GetByIdAsync(id);
 
