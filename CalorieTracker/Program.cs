@@ -27,7 +27,24 @@ builder.Services.AddScoped<ISchema, CalorieTrackerSchema>(services => new Calori
 builder.Services.AddGraphQL(b => b
     .AddSchema<CalorieTrackerSchema>()
     .AddSystemTextJson()
-    .AddDataLoader());
+    .AddDataLoader()
+    .AddUserContextBuilder(sp =>
+    {
+        var requestServices = sp.RequestServices;
+        
+        var http = requestServices.GetRequiredService<IHttpContextAccessor>();
+        var token = http.HttpContext.Items["JwtToken"] as string;
+        
+        var jwtService = requestServices.GetRequiredService<JwtService>();
+
+        var userId = jwtService.ValidateToken(token);
+
+        return new GraphqlUserContext
+        {
+            UserId = userId
+        };
+    }));
+
 
 builder.Services.AddHttpContextAccessor();
 
@@ -35,10 +52,18 @@ var app = builder.Build();
 
 app.Use(async (context, next) =>
 {
-    var authHeader = context.Request.Headers["Authorization"].FirstOrDefault();
-    if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer "))
+    var authHeader = context.Request.Headers["Authorization"];
+    
+    if (authHeader.Count > 1)
     {
-        var token = authHeader.Substring("Bearer ".Length);
+        throw new UnauthorizedAccessException();
+    }
+    
+    var authHeaderValue = authHeader.FirstOrDefault();
+    
+    if (!string.IsNullOrEmpty(authHeaderValue) && authHeaderValue.StartsWith("Bearer "))
+    {
+        var token = authHeaderValue.Substring("Bearer ".Length);
         context.Items["JwtToken"] = token;
     }
     await next();
@@ -58,6 +83,6 @@ app.UseAuthorization();
 app.UseGraphQL();
 
 app.UseGraphQLGraphiQL();
-// app.UseGraphQLAltair();
+app.UseGraphQLAltair();
 
 app.Run();

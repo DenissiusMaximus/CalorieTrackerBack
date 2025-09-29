@@ -82,9 +82,10 @@ public partial class CalorieTrackerMutation
             name: "testToken",
             resolve: async context =>
             {
-                var token = GetCurrentUser();
+                var userContext = context.UserContext as GraphqlUserContext;
+                var token = userContext?.UserId;
                 
-                return token;
+                return token.ToString();
             }
         );
         
