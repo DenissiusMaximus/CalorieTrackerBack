@@ -8,6 +8,7 @@ public class UserAuthType : ObjectGraphType
     public UserAuthType()
     {
         Field<UserType>("user");
-        Field<StringGraphType>("token");
+        Field<StringGraphType>("accessToken");
+        Field<StringGraphType>("refreshToken");
     }
 }

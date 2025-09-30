@@ -9,11 +9,23 @@ public class JwtService
     
     public JwtService(IConfiguration configuration)
     {
-        // var secret = configuration.GetValue<string>("Jwt:Secret");
-        _secret = "super_secret_key_2_2_8_super_secret_key_2_2_8_super_secret_key_2_2_8_super_secret_key_2_2_8_";
+        var secret = configuration.GetValue<string>("Jwt:SecretAccess")
+            ?? throw new Exception("JWT secret not found");
+        _secret = secret;
     }
 
-    public string GenerateToken(int id)
+    public string GenerateAccessToken(int id)
+    {
+        return GenerateToken(id, () => DateTime.UtcNow.AddMinutes(30));
+    }
+
+    public string GenerateRefreshToken(int id)
+    {
+        return GenerateToken(id, () => DateTime.UtcNow.AddDays(30));
+    }
+     
+
+    public string GenerateToken(int id, Func<DateTime> addLifeTime) 
     {
         var claims = new[]
         {
@@ -26,7 +38,7 @@ public class JwtService
         
         var token = new JwtSecurityToken(
             claims: claims,
-            expires: DateTime.UtcNow.AddDays(7),
+            expires: addLifeTime(),
             signingCredentials: creds
         );
 
