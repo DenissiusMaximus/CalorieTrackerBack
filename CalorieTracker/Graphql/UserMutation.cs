@@ -60,15 +60,12 @@ public partial class CalorieTrackerMutation
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
                 
-                var token = GetCurrentUser();
+                var userContext = context.UserContext as GraphqlUserContext;
+                var id = userContext?.UserId;
                 
-                if (token == "No token")
-                    throw new ExecutionError("Unauthorized");
-                
-                var jwtUserId = _jwtService.ValidateToken(token);
                 var userToDelete = await repo.GetByLogin(login);
                 
-                if (userToDelete == null || userToDelete.Id != jwtUserId)
+                if (userToDelete == null || userToDelete.Id != id)
                     throw new ExecutionError("You can delete only your own account");
                 
                 var user = await repo.DeleteUser(login, password);
@@ -83,17 +80,12 @@ public partial class CalorieTrackerMutation
             resolve: async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
-                var token = userContext?.UserId;
+                var id = userContext?.UserId;
                 
-                return token.ToString();
+                return id.ToString();
             }
         );
         
     }
-    
-    public string GetCurrentUser()
-    {
-        var token = _httpContextAccessor.HttpContext.Items["JwtToken"] as string;
-        return token ?? "No token";
-    }
+
 }

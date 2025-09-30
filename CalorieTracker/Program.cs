@@ -24,6 +24,8 @@ builder.Services.AddScoped<CalorieTrackerMutation>();
 
 builder.Services.AddScoped<ISchema, CalorieTrackerSchema>(services => new CalorieTrackerSchema(services));
 
+builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddGraphQL(b => b
     .AddSchema<CalorieTrackerSchema>()
     .AddSystemTextJson()
@@ -45,8 +47,6 @@ builder.Services.AddGraphQL(b => b
         };
     }));
 
-
-builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
