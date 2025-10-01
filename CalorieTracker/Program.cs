@@ -5,6 +5,7 @@ using GraphQL;
 using Microsoft.Data.SqlClient;
 using System.Data;
 using CalorieTracker.Repositories.Nutrition;
+using CalorieTracker.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,10 +17,13 @@ builder.Services.AddScoped<IDbConnection>(sp =>
 
 builder.Services.AddScoped<CalorieType>();
 builder.Services.AddScoped<NutrientType>();
+builder.Services.AddScoped<FoodItemType>();
+builder.Services.AddScoped<FoodItemInputType>();
 builder.Services.AddScoped<CalorieInputType>();
 builder.Services.AddScoped<NutrientInputType>();
 builder.Services.AddScoped<CalorieRepository>();
 builder.Services.AddScoped<NutrientRepository>();
+builder.Services.AddScoped<FoodItemRepository>();
 builder.Services.AddScoped<Query>();
 
 builder.Services.AddScoped<Mutation>();

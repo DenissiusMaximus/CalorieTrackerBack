@@ -1,6 +1,6 @@
 ﻿using GraphQL.Types;
 
-namespace CalorieTracker.Graphql
+namespace CalorieTracker.Graphql.Types
 {
     public class NutrientInputType : InputObjectGraphType
     {
