@@ -26,7 +26,7 @@ builder.Services.AddScoped<NutrientRepository>();
 builder.Services.AddScoped<FoodItemRepository>();
 builder.Services.AddScoped<Query>();
 
-builder.Services.AddScoped<Mutation>();
+builder.Services.AddScoped<FoodItemMutation>();
 
 builder.Services.AddScoped<ISchema, CalorieTrackerSchema>(services => new CalorieTrackerSchema(services));
 

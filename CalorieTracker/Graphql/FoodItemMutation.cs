@@ -10,59 +10,10 @@ using System.Data;
 
 namespace CalorieTracker.Graphql
 {
-    public class Mutation : ObjectGraphType
+    public class FoodItemMutation : ObjectGraphType
     {
-        public Mutation(CalorieRepository calorieRepository,
-            NutrientRepository nutrientRepository, FoodItemRepository foodItemRepository)
+        public FoodItemMutation(FoodItemRepository foodItemRepository)
         {
-            Field<CalorieType>("createCalorie")
-                .Argument<NonNullGraphType<CalorieInputType>>("calorie")
-                .ResolveAsync(async context =>
-                {
-                    var argument = context.GetArgument<Calorie>("calorie");
-                    return await calorieRepository.CreateAsync(argument);
-                });
-
-            Field<NutrientType>("createNutrient")
-                .Argument<NonNullGraphType<NutrientInputType>>("nutrient")
-                .ResolveAsync(async context =>
-                {
-                    var argument = context.GetArgument<Nutrient>("nutrient");
-                    return await nutrientRepository.CreateAsync(argument);
-                });
-
-            Field<CalorieType>("updateCalorie")
-                .Argument<NonNullGraphType<CalorieInputType>>("calorie")
-                .ResolveAsync(async context =>
-                {
-                    var argument = context.GetArgument<Calorie>("calorie");
-                    return await calorieRepository.UpdateAsync(argument);
-                });
-
-            Field<NutrientType>("updateNutrient")
-               .Argument<NonNullGraphType<NutrientInputType>>("nutrient")
-               .ResolveAsync(async context =>
-               {
-                   var argument = context.GetArgument<Nutrient>("nutrient");
-                   return await nutrientRepository.UpdateAsync(argument);
-               });
-
-            Field<CalorieType>("getCalorieByFoodItemId")
-               .Argument<NonNullGraphType<IntGraphType>>("id")
-               .ResolveAsync(async context =>
-               {
-                   var argument = context.GetArgument<int>("id");
-                   return await calorieRepository.GetByFoodItemIdAsync(argument);
-               });
-
-            Field<NutrientType>("getNutrientByFoodItemId")
-              .Argument<NonNullGraphType<IntGraphType>>("id")
-              .ResolveAsync(async context =>
-              {
-                  var argument = context.GetArgument<int>("id");
-                  return await nutrientRepository.GetByFoodItemIdAsync(argument);
-              });
-
             Field<FoodItemType>("createFoodItem")
              .Argument<NonNullGraphType<StringGraphType>>("name")
              .Argument<NonNullGraphType<IntGraphType>>("userId")
@@ -100,7 +51,7 @@ namespace CalorieTracker.Graphql
                  int id = context.GetArgument<int>("id");
                  return await foodItemRepository.GetByIdAsync(id);
              });
-            
+
             Field<ListGraphType<FoodItemType>>("getAllFoodItems")
             .Argument<NonNullGraphType<IntGraphType>>("userId")
             .ResolveAsync(async context =>
