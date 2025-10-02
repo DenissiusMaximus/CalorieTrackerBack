@@ -10,7 +10,7 @@ public class Query : ObjectGraphType<Object>
     public Query(IDbConnection db)
     {
         _db = db;
-        
+        Field<MealEntryMutation>("mealEntry").Resolve(context => new { _db });
     }
     
 }
