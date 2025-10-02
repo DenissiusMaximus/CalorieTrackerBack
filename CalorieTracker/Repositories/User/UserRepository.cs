@@ -43,17 +43,15 @@ public class UserRepository : IUserRepository
             
             return result > 0 ? await GetByLogin(login) : null;
         }
-        catch
+        catch(Exception ex)
         {
-            throw new ExecutionError("Failed create user");
+            throw new Exception("Failed create user", ex);
         }
         
     }
 
     public async Task<User?> ValidateUser(string login, string password)
     {
-        try
-        {
             var user = await GetByLogin(login);
             
             if (user.Salt == null)
@@ -67,11 +65,6 @@ public class UserRepository : IUserRepository
             {
                 return null;
             }
-        }
-        catch
-        {
-            throw new Exception("Error validating user");
-        }
     }
 
     public async Task<User?> DeleteUser(string login, string password)

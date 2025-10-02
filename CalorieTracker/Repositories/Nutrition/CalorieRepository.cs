@@ -21,7 +21,7 @@ namespace CalorieTracker.Repositories.Nutrition
 
             var id = await _db.ExecuteAsync(sql, new
             {
-                calorie_amount = calorie.СalorieAmount,
+                calorie_amount = calorie.CalorieAmount,
                 food_item_id = calorie.FoodItemId
             });
 
@@ -33,7 +33,7 @@ namespace CalorieTracker.Repositories.Nutrition
 
         public async Task<Calorie?> GetByFoodItemIdAsync(int id)
         {
-            var sql = @"SELECT id, calorie_amount AS СalorieAmount, food_item_id AS FoodItemId
+            var sql = @"SELECT id, calorie_amount AS CalorieAmount, food_item_id AS FoodItemId
                 FROM Calorie WHERE food_item_id = @id";
 
             return await _db.QueryFirstOrDefaultAsync<Calorie>(sql, new { id });
@@ -48,7 +48,7 @@ namespace CalorieTracker.Repositories.Nutrition
 
             var affected = await _db.ExecuteAsync(sql, new
             {
-                calorie_amount = calorie.СalorieAmount,
+                calorie_amount = calorie.CalorieAmount,
                 id = calorie.Id
             });
 

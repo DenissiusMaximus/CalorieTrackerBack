@@ -65,8 +65,10 @@ public class UserMutation : ObjectGraphType<Object>
                 var password = context.GetArgument<string>("password");
                 
                 var userContext = context.UserContext as GraphqlUserContext;
+                
                 var id = userContext?.UserId
                     ?? throw new ExecutionError("Unauthorized");
+
                 
                 var userToDelete = await repo.GetByLogin(login);
                 
