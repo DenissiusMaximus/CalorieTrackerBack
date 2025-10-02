@@ -15,27 +15,29 @@ namespace CalorieTracker.Repositories
         }
 
 
-        public async Task<FoodItem> CreateAsync(FoodItem foodItem)
+        public async Task<FoodItem> CreateAsync(string name, int userId, int? externalId)
         {
-            var sql = @"INSERT INTO Food_Item
+            string sql = @"INSERT INTO Food_Item
                 VALUES (@name, @userId, @createdAt, @externalId)";
 
-            if (foodItem.CreatedAt == DateTime.MinValue)
-            {
-                foodItem.CreatedAt = DateTime.Now;
-            }
+            DateTime dateNow = DateTime.Now;
 
-            var id = await _db.ExecuteAsync(sql, new
+            int id = await _db.ExecuteAsync(sql, new
             {
-                name = foodItem.Name,
-                userId = foodItem.UserId,
-                createdAt = foodItem.CreatedAt,
-                externalId = foodItem.ExternalId
+                name,
+                userId,
+                createdAt = dateNow,
+                externalId
             });
 
-            foodItem.Id = Convert.ToInt32(id);
-
-            return foodItem;
+            return new FoodItem()
+            {
+                Id = id,
+                Name = name,
+                UserId = userId,
+                CreatedAt = dateNow,
+                ExternalId = externalId
+            };
         }
 
 
@@ -48,10 +50,10 @@ namespace CalorieTracker.Repositories
                 throw new Exception("No food item found to delete");
             }
 
-            var sql = @"DELETE FROM Food_Item
+            string sql = @"DELETE FROM Food_Item
                 WHERE id = @id AND user_id = @userId";
 
-            var affected = await _db.ExecuteAsync(sql, new { id, userId });
+            int affected = await _db.ExecuteAsync(sql, new { id, userId });
 
             if (affected == 0)
             {
@@ -64,7 +66,7 @@ namespace CalorieTracker.Repositories
 
         public async Task<IEnumerable<FoodItem>> GetAllAsync(int userId)
         {
-            var sql = @"SELECT id, name, user_id AS UserId, 
+            string sql = @"SELECT id, name, user_id AS UserId, 
                 created_at AS CreatedAt, external_id AS ExternalId 
                 FROM Food_Item WHERE user_id = @userId";
 
@@ -74,7 +76,7 @@ namespace CalorieTracker.Repositories
 
         public async Task<FoodItem?> GetByIdAsync(int id)
         {
-            var sql = @"SELECT id, name, user_id AS UserId, 
+            string sql = @"SELECT id, name, user_id AS UserId, 
                 created_at AS CreatedAt, external_id AS ExternalId 
                 FROM Food_Item WHERE id = @id";
 
@@ -84,15 +86,19 @@ namespace CalorieTracker.Repositories
 
         public async Task<FoodItem> UpdateAsync(FoodItem foodItem)
         {
-            var sql = @"UPDATE Food_Item 
-                SET name = @name, external_id = @externalId 
-                WHERE id = @id";
+            string sql = @"UPDATE Food_Item 
+                SET name = @name, external_id = @externalId, created_at = @createdAt 
+                WHERE id = @id AND user_id = @userId";
 
-            var affected = await _db.ExecuteAsync(sql, new
+            foodItem.CreatedAt = DateTime.Now;
+
+            int affected = await _db.ExecuteAsync(sql, new
             {
+                id = foodItem.Id,
                 name = foodItem.Name,
                 externalId = foodItem.ExternalId,
-                id = foodItem.Id
+                userId = foodItem.UserId,
+                createdAt = foodItem.CreatedAt,
             });
 
             if (affected == 0)

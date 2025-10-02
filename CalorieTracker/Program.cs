@@ -71,6 +71,32 @@ builder.Services.AddGraphQL(b => b
     }));
 
 
+builder.Services.AddScoped<CalorieType>();
+builder.Services.AddScoped<NutrientType>();
+builder.Services.AddScoped<FoodItemType>();
+builder.Services.AddScoped<FoodItemInputType>();
+builder.Services.AddScoped<CalorieInputType>();
+builder.Services.AddScoped<NutrientInputType>();
+builder.Services.AddScoped<CalorieRepository>();
+builder.Services.AddScoped<NutrientRepository>();
+builder.Services.AddScoped<FoodItemRepository>();
+builder.Services.AddScoped<Query>();
+
+builder.Services.AddScoped<FoodItemMutation>();
+
+builder.Services.AddScoped<ISchema, CalorieTrackerSchema>(services => new CalorieTrackerSchema(services));
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("NoCSRF", policy => policy.RequireClaim("NoCSRF"));
+
+builder.Services.AddGraphQL(b => b
+    .AddSchema<CalorieTrackerSchema>()
+    .AddSystemTextJson()
+    .AddDataLoader()
+    );
+
+builder.Services.AddHttpContextAccessor();
+
 var app = builder.Build();
 
 app.Use(async (context, next) =>
@@ -104,7 +130,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseGraphQL<ISchema>("/graphql");
+app.UseGraphQL();
 app.UseGraphQLGraphiQL();
 
 app.Run();

@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using GraphQL.Types;
 
 namespace CalorieTracker.Graphql;
@@ -15,3 +15,4 @@ public class Query : ObjectGraphType<Object>
     }
     
 }
+
