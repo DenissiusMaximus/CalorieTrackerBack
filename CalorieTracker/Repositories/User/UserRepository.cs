@@ -2,6 +2,7 @@
 using CalorieTracker.Models;
 using CalorieTracker.Services;
 using Dapper;
+using GraphQL;
 
 namespace CalorieTracker.Repositories;
 
@@ -44,7 +45,7 @@ public class UserRepository : IUserRepository
         }
         catch
         {
-            throw new Exception("Failed create user");
+            throw new ExecutionError("Failed create user");
         }
         
     }

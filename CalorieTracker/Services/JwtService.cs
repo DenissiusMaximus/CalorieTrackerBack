@@ -16,7 +16,7 @@ public class JwtService
 
     public string GenerateAccessToken(int id)
     {
-        return GenerateToken(id, () => DateTime.UtcNow.AddMinutes(30));
+        return GenerateToken(id, () => DateTime.UtcNow.AddMinutes(15));
     }
 
     public string GenerateRefreshToken(int id)

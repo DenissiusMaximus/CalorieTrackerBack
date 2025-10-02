@@ -43,7 +43,8 @@ public class UserMutation : ObjectGraphType<Object>
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
                 
-                var user = await repo.ValidateUser(login, password);
+                var user = await repo.ValidateUser(login, password)
+                    ?? throw new ExecutionError("Invalid login or password");
                 
                 var accessToken = jwtService.GenerateAccessToken(user.Id);
                 var refreshToken = jwtService.GenerateRefreshToken(user.Id);
@@ -64,7 +65,8 @@ public class UserMutation : ObjectGraphType<Object>
                 var password = context.GetArgument<string>("password");
                 
                 var userContext = context.UserContext as GraphqlUserContext;
-                var id = userContext?.UserId;
+                var id = userContext?.UserId
+                    ?? throw new ExecutionError("Unauthorized");
                 
                 var userToDelete = await repo.GetByLogin(login);
                 
