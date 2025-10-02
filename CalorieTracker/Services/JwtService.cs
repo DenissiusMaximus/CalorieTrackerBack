@@ -1,78 +1,81 @@
-﻿using CalorieTracker.Models;
-using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
-namespace CalorieTracker.Services
+public class JwtService
 {
-    public class JwtService : IJwtService
+    private readonly string _secret;
+    
+    public JwtService(IConfiguration configuration)
     {
-        private readonly string _secretKey;
-        private readonly string _issuer;
-        private readonly SymmetricSecurityKey _signingKey;
+        var secret = configuration.GetValue<string>("Jwt:SecretAccess")
+            ?? throw new Exception("JWT secret not found");
+        _secret = secret;
+    }
 
-        public JwtService(IConfiguration configuration)
+    public string GenerateAccessToken(int id)
+    {
+        return GenerateToken(id, () => DateTime.UtcNow.AddMinutes(30));
+    }
+
+    public string GenerateRefreshToken(int id)
+    {
+        return GenerateToken(id, () => DateTime.UtcNow.AddDays(30));
+    }
+     
+
+    public string GenerateToken(int id, Func<DateTime> addLifeTime) 
+    {
+        var claims = new[]
         {
-            _secretKey = configuration["JWT:SecretKey"];
-            _issuer = configuration["JWT:Issuer"];
-            _signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
-        }
+            new Claim(JwtRegisteredClaimNames.Sub, id.ToString()),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
 
-        public string GenerateToken(User user)
-        {
-            var credentials = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha256);
+        var key = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(_secret));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        
+        var token = new JwtSecurityToken(
+            claims: claims,
+            expires: addLifeTime(),
+            signingCredentials: creds
+        );
 
-            var claims = new[]
-            {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Email, user.Login),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-            };
-
-            var token = new JwtSecurityToken(
-                  issuer: _issuer,
-                  audience: _issuer,
-                  claims: claims,
-                  expires: DateTime.Now.AddDays(7),
-                  signingCredentials: credentials
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        public bool ValidateToken(string token)
-        {
-            try
-            {
-                var tokenHandler = new JwtSecurityTokenHandler();
-                var validationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = _signingKey,
-                    ValidateIssuer = true,
-                    ValidIssuer = _issuer,
-                    ValidateAudience = true,
-                    ValidAudience = _issuer,
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
-                };
-
-                tokenHandler.ValidateToken(token, validationParameters, out _);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        public int GetUserId(string token)
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+    
+    public int? ValidateToken(string token)
+    {
+        try
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            var jwtToken = tokenHandler.ReadJwtToken(token);
-            var userIdClaim = jwtToken.Claims.First(claim => claim.Type == ClaimTypes.NameIdentifier);
-            return int.Parse(userIdClaim.Value);
+            var key = Encoding.UTF8.GetBytes(_secret);
+
+            var parameters = new TokenValidationParameters
+            {
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ClockSkew = TimeSpan.Zero
+            };
+
+            var principal = tokenHandler.ValidateToken(token, parameters, out var validatedToken);
+
+            var userIdClaim = principal.FindFirst(JwtRegisteredClaimNames.Sub) 
+                              ?? principal.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out var userId))
+            {
+                return userId;
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
         }
     }
 }

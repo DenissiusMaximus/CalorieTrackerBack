@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Data;
 using System.Text;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -34,7 +35,62 @@ builder.Services.AddGraphQL(builder => builder
     .AddGraphTypes()
  );
 
+builder.Services.AddScoped<UserType>();
+builder.Services.AddScoped<UserAuthType>();
+
+builder.Services.AddScoped<JwtService>();
+
+builder.Services.AddScoped<Query>();
+
+builder.Services.AddScoped<Mutation>();
+
+builder.Services.AddScoped<ISchema, Schema>(services => new Schema(services));
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddGraphQL(b => b
+    .AddSchema<Schema>()
+    .AddSystemTextJson()
+    .AddDataLoader()
+    .AddGraphTypes()
+    .AddUserContextBuilder(sp =>
+    {
+        var requestServices = sp.RequestServices;
+        
+        var http = requestServices.GetRequiredService<IHttpContextAccessor>();
+        var token = http.HttpContext.Items["JwtToken"] as string;
+        
+        var jwtService = requestServices.GetRequiredService<JwtService>();
+
+        var userId = jwtService.ValidateToken(token);
+
+        return new GraphqlUserContext
+        {
+            UserId = userId
+        };
+    }));
+
+
 var app = builder.Build();
+
+app.Use(async (context, next) =>
+{
+    var authHeader = context.Request.Headers["Authorization"];
+    
+    if (authHeader.Count > 1)
+    {
+        throw new UnauthorizedAccessException();
+    }
+    
+    var authHeaderValue = authHeader.FirstOrDefault();
+    
+    if (!string.IsNullOrEmpty(authHeaderValue) && authHeaderValue.StartsWith("Bearer "))
+    {
+        var token = authHeaderValue.Substring("Bearer ".Length);
+        context.Items["JwtToken"] = token;
+    }
+    await next();
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -50,6 +106,5 @@ app.UseAuthorization();
 
 app.UseGraphQL<ISchema>("/graphql");
 app.UseGraphQLGraphiQL();
-
 
 app.Run();
