@@ -16,5 +16,6 @@ public class Mutation : ObjectGraphType<Object>
         
         Field<UserMutation>("user").Resolve(context => new { _db, _jwtService });
         Field<MealEntryMutation>("mealEntry").Resolve(context => new { _db });
+        Field<CalorieLimitMutation>("calorieLimit").Resolve(context => new { _db });
     }
 }

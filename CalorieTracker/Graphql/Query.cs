@@ -11,6 +11,7 @@ public class Query : ObjectGraphType<Object>
     {
         _db = db;
         Field<MealEntryMutation>("mealEntry").Resolve(context => new { _db });
+        Field<CalorieLimitMutation>("calorieLimit").Resolve(context => new { _db });
     }
     
 }

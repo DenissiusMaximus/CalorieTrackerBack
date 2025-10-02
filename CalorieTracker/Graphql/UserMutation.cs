@@ -13,7 +13,7 @@ public class UserMutation : ObjectGraphType<Object>
         var repo = new UserRepository(db);
         
         FieldAsync<UserAuthType>(
-            name: "userRegistration",
+            name: "registration",
             arguments: new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
@@ -33,7 +33,7 @@ public class UserMutation : ObjectGraphType<Object>
         );
         
         FieldAsync<UserAuthType>(
-            name: "userLogin",
+            name: "login",
             arguments: new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
@@ -53,7 +53,7 @@ public class UserMutation : ObjectGraphType<Object>
         );
         
         FieldAsync<BooleanGraphType>(
-            name: "deleteUser",
+            name: "delete",
             arguments: new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
