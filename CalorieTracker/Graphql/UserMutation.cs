@@ -1,15 +1,16 @@
-﻿using CalorieTracker.Graphql.Types;
+﻿using System.Data;
+using CalorieTracker.Graphql.Types;
 using CalorieTracker.Repositories;
 using GraphQL;
 using GraphQL.Types;
 
 namespace CalorieTracker.Graphql;
 
-public partial class CalorieTrackerMutation
+public class UserMutation : ObjectGraphType<Object> 
 {
-    private void User()
+    public UserMutation(IDbConnection db, JwtService jwtService)
     {
-        var repo = new UserRepository(_db);
+        var repo = new UserRepository(db);
         
         FieldAsync<UserAuthType>(
             name: "userRegistration",
@@ -24,8 +25,8 @@ public partial class CalorieTrackerMutation
                 
                 var user = await repo.CreateUser(login, password);
                 
-                var accessToken = _jwtService.GenerateAccessToken(user.Id);
-                var refreshToken = _jwtService.GenerateRefreshToken(user.Id);
+                var accessToken = jwtService.GenerateAccessToken(user.Id);
+                var refreshToken = jwtService.GenerateRefreshToken(user.Id);
                 
                 return new {user, accessToken, refreshToken};
             }
@@ -44,8 +45,8 @@ public partial class CalorieTrackerMutation
                 
                 var user = await repo.ValidateUser(login, password);
                 
-                var accessToken = _jwtService.GenerateAccessToken(user.Id);
-                var refreshToken = _jwtService.GenerateRefreshToken(user.Id);
+                var accessToken = jwtService.GenerateAccessToken(user.Id);
+                var refreshToken = jwtService.GenerateRefreshToken(user.Id);
                 
                 return new {user, accessToken, refreshToken};
             }
@@ -85,10 +86,10 @@ public partial class CalorieTrackerMutation
             {
                 var refreshToken = context.GetArgument<string>("refreshToken");
                 
-                var userId = _jwtService.ValidateToken(refreshToken)
+                var userId = jwtService.ValidateToken(refreshToken)
                     ?? throw new ExecutionError("Invalid refresh token");
                 
-                var newAccessToken = _jwtService.GenerateAccessToken(userId);
+                var newAccessToken = jwtService.GenerateAccessToken(userId);
                 
                 return newAccessToken;
             }

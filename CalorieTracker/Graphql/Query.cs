@@ -3,15 +3,14 @@ using GraphQL.Types;
 
 namespace CalorieTracker.Graphql;
 
-public partial class CalorieTrackerQuery : ObjectGraphType<Object> 
+public class Query : ObjectGraphType<Object> 
 {
     private readonly IDbConnection _db;
     
-    public CalorieTrackerQuery(IDbConnection db)
+    public Query(IDbConnection db)
     {
         _db = db;
         
-        User();
     }
     
 }

@@ -4,6 +4,7 @@ using CalorieTracker.Graphql.Types;
 using GraphQL;
 using GraphQL.Types;
 using Microsoft.Data.SqlClient;
+using Schema = CalorieTracker.Graphql.Schema;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,18 +19,19 @@ builder.Services.AddScoped<UserAuthType>();
 
 builder.Services.AddScoped<JwtService>();
 
-builder.Services.AddScoped<CalorieTrackerQuery>();
+builder.Services.AddScoped<Query>();
 
-builder.Services.AddScoped<CalorieTrackerMutation>();
+builder.Services.AddScoped<Mutation>();
 
-builder.Services.AddScoped<ISchema, CalorieTrackerSchema>(services => new CalorieTrackerSchema(services));
+builder.Services.AddScoped<ISchema, Schema>(services => new Schema(services));
 
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddGraphQL(b => b
-    .AddSchema<CalorieTrackerSchema>()
+    .AddSchema<Schema>()
     .AddSystemTextJson()
     .AddDataLoader()
+    .AddGraphTypes()
     .AddUserContextBuilder(sp =>
     {
         var requestServices = sp.RequestServices;
