@@ -19,48 +19,19 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<MealTypeRepository>();
+builder.Services.AddScoped<RecipeRepository>();
 builder.Services.AddScoped<JwtService>();
-builder.Services.AddScoped<ISchema, AuthSchema>();
+//builder.Services.AddScoped<ISchema, MealTypeSchema>();
+builder.Services.AddScoped<ISchema, RecipeSchema>();
 builder.Services.AddSingleton<IGraphQLTextSerializer, GraphQL.SystemTextJson.GraphQLSerializer>();
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options=>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"])),
-            ValidateIssuer = false,
-            ValidateAudience = false
-        };
-
-        options.Events = new JwtBearerEvents
-        {
-            OnMessageReceived = context =>
-            {
-                if (context.Request.Cookies.TryGetValue("jwt", out var jwt)){
-                    context.Token = jwt;
-                }
-
-                return Task.CompletedTask;
-            }
-        };
-    });
-
 builder.Services.AddAuthorization();
 
 
 builder.Services.AddGraphQL(builder => builder
     .AddSystemTextJson()
-    .AddSchema<AuthSchema>()
-    .AddGraphTypes() 
-    .AddValidationRule<AuthorizationValidationRule>()
-    .AddUserContextBuilder(context => new AuthUserContext
-    {
-        User = context.User,
-        ResponseCookies = context.Response.Cookies,
-        RequestCookies = context.Request.Cookies
-    })
+    .AddSchema<RecipeSchema>()
+    .AddGraphTypes()
  );
 
 var app = builder.Build();

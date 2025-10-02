@@ -3,12 +3,12 @@ using GraphQL.Types;
 
 namespace CalorieTracker.GraphQL.Types
 {
-    public class UserType: ObjectGraphType<User>
+    public class MealTypeType: ObjectGraphType<MealType>
     {
-        public UserType()
+        public MealTypeType() 
         {
             Field(x => x.Id);
-            Field(x => x.Login);
+            Field(x => x.Name);
         }
     }
 }
