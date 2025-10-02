@@ -1,5 +1,6 @@
 ﻿using CalorieTracker.Models;
 using Dapper;
+using GraphQL;
 using System.Data;
 
 
@@ -17,20 +18,99 @@ namespace CalorieTracker.Repositories
 
         public async Task<Recipe> CreateAsync(Recipe recipe)
         {
-            string sql = @"INSERT INTO Recipe (name, description, user_id)
-                           VALUES (@Name, @Description, @UserId);
-                           SELECT LAST_INSERT_ID();";
+            _db.Open();
+            using var t = _db.BeginTransaction();
 
-            var id = await _db.ExecuteScalarAsync(sql, new { recipe.Name, recipe.Description, recipe.UserId }) ?? throw new Exception("Failed to retrieve the inserted recipe id");
-            recipe.Id = Convert.ToInt32(id);
+            string sql = @"INSERT INTO Recipe (name, description, user_id)
+                           OUTPUT INSERTED.id, INSERTED.created_at
+                           VALUES (@Name, @Description, @UserId);";
+
+            var res = await _db.QuerySingleAsync<(int Id, DateTime CreatedAt)>(sql, new { recipe.Name, recipe.Description, recipe.UserId }, t);
+            recipe.Id = res.Id;
+            recipe.CreatedAt = res.CreatedAt;
+
+            if (recipe.Ingredients != null && recipe.Ingredients.Any())
+            {
+                foreach (var ingridient in recipe.Ingredients)
+                {
+                    ingridient.RecipeId = recipe.Id;
+                }
+
+                string iSql = @"INSERT INTO Ingredient (recipe_id, food_item_id, weight_grams)
+                                VALUES (@RecipeId, @FoodItemId, @WeightGrams);";
+
+                await _db.ExecuteAsync(iSql, recipe.Ingredients, t);
+            }
+
+            t.Commit();
 
             return recipe;
         }
 
+        public async Task<IEnumerable<Recipe>> GetAllAsync(int userId)
+        {
+            string sql = @"SELECT 
+                            r.id, r.name, r.description, r.user_id as UserId, r.created_at as CreatedAt, 
+                            i.id, i.recipe_id as RecipeId, i.food_item_id as FoodItemId, i.weight_grams as WeightGrams, 
+                            f.id, f.name, f.user_id as UserId
+                            FROM Recipe r
+                            LEFT JOIN Ingredient i ON r.id = i.recipe_id
+                            LEFT JOIN Food_Item f ON i.food_item_id = f.id
+                            WHERE r.user_id = @UserId;";
+
+            var recipeDict = new Dictionary<int, Recipe>();
+
+            await _db.QueryAsync<Recipe, Ingredient, FoodItem, Recipe>(sql, (recipe, ingredient, foodItem) =>
+            {
+                if (!recipeDict.TryGetValue(recipe.Id, out var currentRecipe))
+                {
+                    currentRecipe = recipe;
+                    recipeDict.Add(currentRecipe.Id, currentRecipe);
+                }
+
+                if (ingredient != null)
+                {
+                    ingredient.FoodItem = foodItem;
+                    currentRecipe.Ingredients.Add(ingredient);
+                }
+
+                return currentRecipe;
+            }, new { UserId = userId }, splitOn: "id,id");
+
+            return recipeDict.Values;
+        }
+
         public async Task<Recipe?> GetByIdAsync(int id)
         {
-            string sql = "SELECT * FROM Recipe WHERE id = @Id;";
-            return await _db.QuerySingleOrDefaultAsync<Recipe>(sql, new { Id = id });
+            string sql = @"SELECT 
+                            r.id, r.name, r.description, r.user_id as UserId, r.created_at as CreatedAt,
+                            i.id, i.recipe_id as RecipeId, i.food_item_id as FoodItemId, i.weight_grams as WeightGrams,
+                            f.id, f.name, f.user_id as UserId
+                            FROM Recipe r
+                            LEFT JOIN Ingredient i ON r.id = i.recipe_id
+                            LEFT JOIN Food_Item f ON i.food_item_id = f.id
+                            WHERE r.id = @Id;";
+            
+            var recipeDict = new Dictionary<int, Recipe>();
+
+            await _db.QueryAsync<Recipe, Ingredient, FoodItem, Recipe>(sql, (recipe, ingredient, foodItem) =>
+            {
+                if (!recipeDict.TryGetValue(recipe.Id, out var currentRecipe))
+                {
+                    currentRecipe = recipe;
+                    recipeDict.Add(currentRecipe.Id, currentRecipe);
+                }
+
+                if (ingredient != null)
+                {
+                    ingredient.FoodItem = foodItem;
+                    currentRecipe.Ingredients.Add(ingredient);
+                }
+
+                return currentRecipe;
+            }, new { Id = id }, splitOn: "id,id");
+
+            return recipeDict.Values.FirstOrDefault();
         }
 
         public async Task<Recipe> UpdateAsync(Recipe recipe)
@@ -43,7 +123,7 @@ namespace CalorieTracker.Repositories
 
             if (affected == 0)
             {
-                throw new Exception("No recipe found to update");
+                throw new ExecutionError("No recipe found to update");
             }
 
             return recipe;
@@ -58,14 +138,14 @@ namespace CalorieTracker.Repositories
 
             if (recipe == null || recipe.UserId != userId)
             {
-                throw new Exception("No recipe found to delete");
+                throw new ExecutionError("No recipe found to delete");
             }
 
             var affected = await _db.ExecuteAsync(sql, new { Id = id, UserId = userId });
 
             if (affected == 0)
             {
-                throw new Exception("No recipe found to delete");
+                throw new ExecutionError("No recipe found to delete");
             }
 
             return recipe;
@@ -73,23 +153,23 @@ namespace CalorieTracker.Repositories
 
         public async Task<IEnumerable<Ingredient>> GetIngridientsAsync(int recipeId)
         {
-            string sql = "SELECT * FROM Ingredient WHERE recipe_id = @RecipeId;";
+            string sql = "SELECT id, recipe_id as recipeId, food_item_id as foodItemId, weight_grams as weightGrams FROM Ingredient WHERE recipe_id = @RecipeId;";
             return await _db.QueryAsync<Ingredient>(sql, new { RecipeId = recipeId });
         }
 
         public async Task<Ingredient?> GetIngridientByIdAsync(int id, int recipeId)
         {
-            string sql = "SELECT * FROM Ingredient WHERE id = @Id AND recipe_id = @RecipeId;";
+            string sql = "SELECT id, recipe_id as recipeId, food_item_id as foodItemId, weight_grams as weightGrams FROM Ingredient WHERE id = @Id AND recipe_id = @RecipeId;";
             return await _db.QuerySingleOrDefaultAsync<Ingredient>(sql, new { Id = id, RecipeId = recipeId });
         }
 
         public async Task<Ingredient> AddIngridientAsync(Ingredient ingredient)
         {
             string sql = @"INSERT INTO Ingredient (recipe_id, food_item_id, weight_grams)
-                           VALUES (@RecipeId, @FoodItemId, @WeightGrams);
-                           SELECT LAST_INSERT_ID();";
+                           OUTPUT INSERTED.id
+                           VALUES (@RecipeId, @FoodItemId, @WeightGrams);";
 
-            var id = await _db.ExecuteScalarAsync(sql, new { ingredient.RecipeId, ingredient.FoodItemId, ingredient.WeightGrams }) ?? throw new Exception("Failed to retrieve the inserted ingredient id");
+            var id = await _db.ExecuteScalarAsync<int>(sql, new { ingredient.RecipeId, ingredient.FoodItemId, ingredient.WeightGrams });
             ingredient.Id = Convert.ToInt32(id);
 
             return ingredient;
@@ -104,14 +184,14 @@ namespace CalorieTracker.Repositories
 
             if (ingredient == null)
             {
-                throw new Exception("No ingredient found to delete");
+                throw new ExecutionError("No ingredient found to delete");
             }
 
             var affected = await _db.ExecuteAsync(sql, new { Id = id, RecipeId = recipeId });
 
             if (affected == 0)
             {
-                throw new Exception("No ingredient found to delete");
+                throw new ExecutionError("No ingredient found to delete");
             }
 
             return ingredient;

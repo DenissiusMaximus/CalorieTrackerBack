@@ -1,5 +1,6 @@
 ﻿using CalorieTracker.Models;
 using Dapper;
+using GraphQL;
 using System.Data;
 
 namespace CalorieTracker.Repositories
@@ -22,18 +23,18 @@ namespace CalorieTracker.Repositories
 
         public async Task<MealType?> GetByIdAsync(int id)
         {
-            string sql = "SELECT * FROM Meal_Type WHERE id = @Id;";
+            string sql = "SELECT id, name, user_id as UserId FROM Meal_Type WHERE id = @Id;";
 
             return await _db.QuerySingleOrDefaultAsync<MealType>(sql, new { Id = id });
         }
 
         public async Task<MealType> CreateAsync(MealType mealType)
         {
-            string sql = @"INSERT INTO Meal_Types (name, user_id)
-                           VALUES (@Name, @UserId);
-                           SELECT LAST_INSERT_ID();";
+            string sql = @"INSERT INTO Meal_Type (name, user_id)
+                           OUTPUT INSERTED.id
+                           VALUES (@Name, @UserId);";
 
-            var id = await _db.ExecuteScalarAsync(sql, new { mealType.Name, mealType.UserId }) ?? throw new Exception("Failed to retrieve the inserted meal type id");
+            var id = await _db.ExecuteScalarAsync<int>(sql, new { mealType.Name, mealType.UserId });
             mealType.Id = Convert.ToInt32(id);
 
             return mealType;
@@ -49,7 +50,7 @@ namespace CalorieTracker.Repositories
 
             if (affected == 0)
             {
-                throw new Exception("No meal type found to update");
+                throw new ExecutionError("No meal type found to update");
             }
 
             return mealType;
@@ -64,14 +65,14 @@ namespace CalorieTracker.Repositories
 
             if (mealType == null || mealType.UserId != userId)
             {
-                throw new Exception("No meal type found to delete");
+                throw new ExecutionError("No meal type found to delete");
             }
 
             var affected = await _db.ExecuteAsync(sql, new { Id = id, UserId = userId });
 
             if (affected == 0)
             {
-                throw new Exception("No meal type found to delete");
+                throw new ExecutionError("No meal type found to delete");
             }
 
             return mealType;

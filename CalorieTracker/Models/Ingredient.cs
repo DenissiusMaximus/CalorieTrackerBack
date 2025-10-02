@@ -14,4 +14,6 @@ public partial class Ingredient
     public int FoodItemId { get; set; }
 
     public decimal WeightGrams { get; set; }
+
+    public FoodItem FoodItem { get; set; } = null!;
 }

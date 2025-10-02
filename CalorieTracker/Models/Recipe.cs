@@ -19,4 +19,6 @@ public partial class Recipe
     public int UserId { get; set; }
 
     public DateTime? CreatedAt { get; set; }
+
+    public List<Ingredient> Ingredients { get; set; } = [];
 }

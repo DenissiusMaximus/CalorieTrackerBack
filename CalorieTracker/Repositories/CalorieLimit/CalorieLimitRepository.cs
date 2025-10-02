@@ -13,20 +13,35 @@ public class CalorieLimitRepository : ICalorieLimitRepository
         _db = db;
     }
 
-    public async Task<CalorieLimit?> GetByUserId(int userId)
+    public async Task<List<CalorieLimit?>> GetByUserId(int userId)
     {
         try
         {
-            // using var connection = _dataAccess.GetConnection();
             var sql = "SELECT id, calorie, created_at AS CreatedAt FROM Calorie_Limit WHERE user_id = @userId";
 
-            var result = await _db.QueryFirstOrDefaultAsync<CalorieLimit>(sql, new { userId });
+            var result = (await _db.QueryAsync<CalorieLimit>(sql, new { userId })).ToList();
             
             return result;  
         }
         catch
         {
-            throw new Exception("Failed create user");
+            throw new Exception("Failed get calorie limit");
+        }
+    }
+    
+    public async Task<CalorieLimit> GetById(int id)
+    {
+        try
+        {
+            var sql = "SELECT id, calorie, created_at AS CreatedAt FROM Calorie_Limit WHERE id = @id";
+
+            var result = await _db.QuerySingleOrDefaultAsync<CalorieLimit>(sql, new { id });
+            
+            return result;  
+        }
+        catch
+        {
+            throw new Exception("Failed get calorie limit");
         }
     }
     
@@ -34,16 +49,31 @@ public class CalorieLimitRepository : ICalorieLimitRepository
     {
         try
         {
-            // using var connection = _dataAccess.GetConnection();
             var sql = "INSERT INTO Calorie_Limit (user_id, calorie) VALUES (@userId, @calorie)";
             
             var result = await _db.ExecuteAsync(sql, new { userId, calorie });
             
-            return result > 0 ? await GetByUserId(userId) : null;
+            return result > 0 ? await GetById(result) : null;
         }
         catch
         {
-            throw new Exception("Failed create user");
+            throw new Exception("Failed create calorie limit");
+        }
+    }
+
+    public async Task<bool?> DeleteCalorieLimit(int id)
+    {
+        try
+        {
+            var sql = "DELETE FROM Calorie_Limit WHERE id = @id";
+            
+            var result = await _db.ExecuteAsync(sql, new { id });
+            
+            return result > 0;
+        }
+        catch
+        {
+            throw new Exception("Failed delete calorie limit");
         }
     }
 }
