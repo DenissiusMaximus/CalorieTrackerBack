@@ -19,24 +19,17 @@ namespace CalorieTracker.Repositories.Nutrition
             var sql = @"INSERT INTO Nutrient (fat, protein, carbohydrates, food_item_id)
                 VALUES (@fat, @protein, @carbohydrates, @food_item_id)";
 
-            try
+            var id = await _db.ExecuteAsync(sql, new
             {
-                var id = await _db.ExecuteAsync(sql, new
-                {
-                    fat = nutrient.Fat,
-                    protein = nutrient.Protein,
-                    carbohydrates = nutrient.Carbohydrates,
-                    food_item_id = nutrient.FoodItemId
-                });
+                fat = nutrient.Fat,
+                protein = nutrient.Protein,
+                carbohydrates = nutrient.Carbohydrates,
+                food_item_id = nutrient.FoodItemId
+            });
 
-                nutrient.Id = Convert.ToInt32(id);
+            nutrient.Id = Convert.ToInt32(id);
 
-                return nutrient;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Failed to insert nutrient into the database", ex);
-            }
+            return nutrient;
         }
 
 
@@ -45,14 +38,7 @@ namespace CalorieTracker.Repositories.Nutrition
             var sql = @"SELECT id, fat, protein, carbohydrates, food_item_id AS FoodItemId 
                 FROM Nutrient WHERE food_item_id = @id";
 
-            try
-            {
-                return await _db.QueryFirstOrDefaultAsync<Nutrient>(sql, new { id });
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Failed to get nutrient from database", ex);
-            }
+            return await _db.QueryFirstOrDefaultAsync<Nutrient>(sql, new { id });
         }
 
 
@@ -64,27 +50,20 @@ namespace CalorieTracker.Repositories.Nutrition
                 carbohydrates = @carbohydrates
                 WHERE id = @id";
 
-            try
+            var affected = await _db.ExecuteAsync(sql, new
             {
-                var affected = await _db.ExecuteAsync(sql, new
-                {
-                    fat = nutrient.Fat,
-                    protein = nutrient.Protein,
-                    carbohydrates = nutrient.Carbohydrates,
-                    id = nutrient.Id
-                });
+                fat = nutrient.Fat,
+                protein = nutrient.Protein,
+                carbohydrates = nutrient.Carbohydrates,
+                id = nutrient.Id
+            });
 
-                if (affected == 0)
-                {
-                    throw new Exception($"No nutrient found with id {nutrient.Id}");
-                }
-
-                return nutrient;
-            }
-            catch (Exception ex)
+            if (affected == 0)
             {
-                throw new Exception("Failed to update nutrient", ex);
+                throw new Exception($"No nutrient found with id {nutrient.Id}");
             }
+
+            return nutrient;
         }
     }
 }

@@ -19,22 +19,15 @@ namespace CalorieTracker.Repositories.Nutrition
             var sql = @"INSERT INTO Calorie (calorie_amount, food_item_id)
                 VALUES (@calorie_amount, @food_item_id)";
 
-            try
+            var id = await _db.ExecuteAsync(sql, new
             {
-                var id = await _db.ExecuteAsync(sql, new
-                {
-                    calorie_amount = calorie.СalorieAmount,
-                    food_item_id = calorie.FoodItemId
-                });
+                calorie_amount = calorie.СalorieAmount,
+                food_item_id = calorie.FoodItemId
+            });
 
-                calorie.Id = Convert.ToInt32(id);
+            calorie.Id = Convert.ToInt32(id);
 
-                return calorie;
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Failed to insert calorie into the database", ex);
-            }
+            return calorie;
         }
 
 
@@ -43,14 +36,7 @@ namespace CalorieTracker.Repositories.Nutrition
             var sql = @"SELECT id, calorie_amount AS СalorieAmount, food_item_id AS FoodItemId
                 FROM Calorie WHERE food_item_id = @id";
 
-            try
-            {
-                return await _db.QueryFirstOrDefaultAsync<Calorie>(sql, new { id });
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Failed to get calorie from database", ex);
-            }
+            return await _db.QueryFirstOrDefaultAsync<Calorie>(sql, new { id });
         }
 
 
@@ -60,25 +46,18 @@ namespace CalorieTracker.Repositories.Nutrition
                 SET calorie_amount = @calorie_amount
                 WHERE id = @id";
 
-            try
+            var affected = await _db.ExecuteAsync(sql, new
             {
-                var affected = await _db.ExecuteAsync(sql, new
-                {
-                    calorie_amount = calorie.СalorieAmount,
-                    id = calorie.Id
-                });
+                calorie_amount = calorie.СalorieAmount,
+                id = calorie.Id
+            });
 
-                if (affected == 0)
-                {
-                    throw new Exception($"No calorie found with id {calorie.Id}");
-                }
-
-                return calorie;
-            }
-            catch (Exception ex)
+            if (affected == 0)
             {
-                throw new Exception("Failed to update calorie", ex);
+                throw new Exception($"No calorie found with id {calorie.Id}");
             }
+
+            return calorie;
         }
     }
 }
