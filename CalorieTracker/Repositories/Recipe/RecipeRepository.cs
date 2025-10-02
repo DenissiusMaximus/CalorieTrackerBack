@@ -1,6 +1,5 @@
-﻿using CalorieTracker.Models;
+using CalorieTracker.Models;
 using Dapper;
-using GraphQL;
 using System.Data;
 
 

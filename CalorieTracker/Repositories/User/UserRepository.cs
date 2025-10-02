@@ -2,6 +2,7 @@
 using CalorieTracker.Models;
 using CalorieTracker.Services;
 using Dapper;
+using GraphQL;
 
 namespace CalorieTracker.Repositories;
 

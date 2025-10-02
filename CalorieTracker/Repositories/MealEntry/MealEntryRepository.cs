@@ -73,7 +73,7 @@ public class MealEntryRepository : IMealEntryRepository
         }
     }
     
-    public async Task<MealEntry> Create(Models.MealEntry mealEntry)
+    public async Task<MealEntry> Create(MealEntry mealEntry)
     {
         try
         {
