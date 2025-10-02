@@ -4,7 +4,7 @@ namespace CalorieTracker.Repositories
 {
     public interface IFoodItemRepository
     {
-        public Task<FoodItem> CreateAsync(FoodItem foodItem);
+        public Task<FoodItem> CreateAsync(string name, int userId, int? externalId);
         public Task<FoodItem> UpdateAsync(FoodItem foodItem);
         public Task<FoodItem> DeleteAsync(int id, int userId);
         public Task<FoodItem?> GetByIdAsync(int id);
