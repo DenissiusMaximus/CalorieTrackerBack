@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Graphql.Types;
+﻿using System.Data;
+using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
 using CalorieTracker.Repositories;
 using CalorieTracker.Repositories.Nutrition;
@@ -9,8 +10,10 @@ namespace CalorieTracker.Graphql
 {
     public class CalorieMutation : ObjectGraphType
     {
-        public CalorieMutation(CalorieRepository calorieRepository)
+        public CalorieMutation(IDbConnection db)
         {
+            var calorieRepository = new CalorieRepository(db);
+            
             Field<CalorieType>("createCalorie")
                 .Argument<NonNullGraphType<CalorieInputType>>("calorie")
                 .ResolveAsync(async context =>

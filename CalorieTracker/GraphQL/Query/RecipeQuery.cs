@@ -1,4 +1,5 @@
-﻿using CalorieTracker.GraphQL.Types;
+﻿using System.Data;
+using CalorieTracker.GraphQL.Types;
 using CalorieTracker.Models;
 using CalorieTracker.Repositories;
 using GraphQL;
@@ -8,8 +9,10 @@ namespace CalorieTracker.GraphQL
 {
     public class RecipeQuery: ObjectGraphType
     {
-        public RecipeQuery(RecipeRepository recipeRepository)
+        public RecipeQuery(IDbConnection db)
         {
+            var recipeRepository = new RecipeRepository(db);
+            
             Field<ListGraphType<RecipeType>>("recipes").Argument<NonNullGraphType<IntGraphType>>("userId").ResolveAsync(async context =>
             {
                 var userId = context.GetArgument<int>("userId");

@@ -4,52 +4,38 @@ using CalorieTracker.Services;
 using GraphQL;
 using GraphQL.Server.Transports.AspNetCore;
 using GraphQL.Types;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Data.SqlClient;
 using Microsoft.IdentityModel.Tokens;
 using System.Data;
 using System.Text;
+using CalorieTracker.Graphql;
+using CalorieTracker.Graphql.Types;
+using CalorieTracker.Repositories.Nutrition;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<MealTypeRepository>();
 builder.Services.AddScoped<RecipeRepository>();
 builder.Services.AddScoped<JwtService>();
-//builder.Services.AddScoped<ISchema, MealTypeSchema>();
-builder.Services.AddScoped<ISchema, RecipeSchema>();
 builder.Services.AddSingleton<IGraphQLTextSerializer, GraphQL.SystemTextJson.GraphQLSerializer>();
-builder.Services.AddAuthorization();
-
-
-builder.Services.AddGraphQL(builder => builder
-    .AddSystemTextJson()
-    .AddSchema<RecipeSchema>()
-    .AddGraphTypes()
- );
-
-builder.Services.AddScoped<UserType>();
-builder.Services.AddScoped<UserAuthType>();
 
 builder.Services.AddScoped<JwtService>();
 
-builder.Services.AddScoped<Query>();
+builder.Services.AddScoped<AppQuery>();
+builder.Services.AddScoped<AppMutation>();
+builder.Services.AddScoped<AppSchema>();
 
-builder.Services.AddScoped<Mutation>();
-
-builder.Services.AddScoped<ISchema, Schema>(services => new Schema(services));
-
-builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ISchema, AppSchema>(services => new AppSchema(services));
 
 builder.Services.AddGraphQL(b => b
-    .AddSchema<Schema>()
+    .AddSchema<AppSchema>()
     .AddSystemTextJson()
     .AddDataLoader()
     .AddGraphTypes()
@@ -70,32 +56,12 @@ builder.Services.AddGraphQL(b => b
         };
     }));
 
-
-builder.Services.AddScoped<CalorieType>();
-builder.Services.AddScoped<NutrientType>();
-builder.Services.AddScoped<FoodItemType>();
-builder.Services.AddScoped<FoodItemInputType>();
-builder.Services.AddScoped<CalorieInputType>();
-builder.Services.AddScoped<NutrientInputType>();
 builder.Services.AddScoped<CalorieRepository>();
-builder.Services.AddScoped<NutrientRepository>();
-builder.Services.AddScoped<FoodItemRepository>();
-builder.Services.AddScoped<Query>();
 
 builder.Services.AddScoped<FoodItemMutation>();
 
-builder.Services.AddScoped<ISchema, CalorieTrackerSchema>(services => new CalorieTrackerSchema(services));
-
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("NoCSRF", policy => policy.RequireClaim("NoCSRF"));
-
-builder.Services.AddGraphQL(b => b
-    .AddSchema<CalorieTrackerSchema>()
-    .AddSystemTextJson()
-    .AddDataLoader()
-    );
-
-builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
