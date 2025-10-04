@@ -1,13 +1,8 @@
-using CalorieTracker.GraphQL;
 using CalorieTracker.Repositories;
-using CalorieTracker.Services;
 using GraphQL;
-using GraphQL.Server.Transports.AspNetCore;
 using GraphQL.Types;
 using Microsoft.Data.SqlClient;
-using Microsoft.IdentityModel.Tokens;
 using System.Data;
-using System.Text;
 using CalorieTracker.Graphql;
 using CalorieTracker.Graphql.Types;
 using CalorieTracker.Repositories.Nutrition;
@@ -60,9 +55,6 @@ builder.Services.AddScoped<CalorieRepository>();
 
 builder.Services.AddScoped<FoodItemMutation>();
 
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("NoCSRF", policy => policy.RequireClaim("NoCSRF"));
-
 var app = builder.Build();
 
 app.Use(async (context, next) =>
@@ -93,10 +85,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthentication();
-app.UseAuthorization();
-
 app.UseGraphQL();
 app.UseGraphQLGraphiQL();
+app.UseGraphQLAltair();
 
 app.Run();
