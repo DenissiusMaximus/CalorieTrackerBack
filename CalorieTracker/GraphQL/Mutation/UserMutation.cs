@@ -64,11 +64,7 @@ public class UserMutation : ObjectGraphType<Object>
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
                 
-                var userContext = context.UserContext as GraphqlUserContext;
-                
-                var id = userContext?.UserId
-                    ?? throw new ExecutionError("Unauthorized");
-
+                var id = context.GetUserId();
                 
                 var userToDelete = await repo.GetByLogin(login);
                 
@@ -105,8 +101,7 @@ public class UserMutation : ObjectGraphType<Object>
             name: "testToken",
             resolve: async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var id = userContext?.UserId;
+                var id = context.GetUserId();
                 
                 return id.ToString();
             }

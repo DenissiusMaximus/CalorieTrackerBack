@@ -15,13 +15,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<MealTypeRepository>();
-builder.Services.AddScoped<RecipeRepository>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddSingleton<IGraphQLTextSerializer, GraphQL.SystemTextJson.GraphQLSerializer>();
-
-builder.Services.AddScoped<JwtService>();
 
 builder.Services.AddScoped<AppQuery>();
 builder.Services.AddScoped<AppMutation>();

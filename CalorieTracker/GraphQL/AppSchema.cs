@@ -1,4 +1,5 @@
-﻿using GraphQL.Types;
+﻿using GraphQL.Instrumentation;
+using GraphQL.Types;
 
 namespace CalorieTracker.Graphql;
 
@@ -8,5 +9,6 @@ public class AppSchema : Schema
     {
         Query = provider.GetRequiredService<AppQuery>(); 
         Mutation = provider.GetRequiredService<AppMutation>();
+        
     }
 }
