@@ -9,9 +9,9 @@ namespace CalorieTracker.Graphql;
 
 public class CalorieLimitMutation : ObjectGraphType<object>
 {
-    public CalorieLimitMutation(IDbConnection db)
+    public CalorieLimitMutation(IServiceProvider sp)
     {
-        var repo = new CalorieLimitRepository(db);
+        var repo = sp.GetRequiredService<ICalorieLimitRepository>();
         
         FieldAsync<CalorieLimitType>(
             name: "add",

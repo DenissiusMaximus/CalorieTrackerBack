@@ -7,15 +7,12 @@ namespace CalorieTracker.Graphql;
 
 public class AppQuery : ObjectGraphType<Object> 
 {
-    private readonly IDbConnection _db;
-    
-    public AppQuery(IDbConnection db)
+    public AppQuery(IServiceProvider sp)
     {
-        _db = db;
-        Field<MealEntryQuery>("mealEntry").Resolve(context => new { _db });
-        Field<CalorieLimitQuery>("calorieLimit").Resolve(context => new { _db });
-        Field<MealTypeQuery>("mealType").Resolve(context => new { _db });
-        Field<RecipeQuery>("recipe").Resolve(context => new { _db });
+        Field<MealEntryQuery>("mealEntry").Resolve(context => new { sp });
+        Field<CalorieLimitQuery>("calorieLimit").Resolve(context => new { sp });
+        Field<MealTypeQuery>("mealType").Resolve(context => new { sp });
+        Field<RecipeQuery>("recipe").Resolve(context => new { sp });
         
     }
 }

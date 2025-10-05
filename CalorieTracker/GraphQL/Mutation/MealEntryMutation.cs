@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
+using CalorieTracker.Repositories;
 using GraphQL;
 using GraphQL.Types;
 
@@ -8,9 +9,9 @@ namespace CalorieTracker.Graphql;
 
 public class MealEntryMutation : ObjectGraphType<Object>
 {
-    public MealEntryMutation(IDbConnection db)
+    public MealEntryMutation(IServiceProvider sp)
     {
-        var repo = new Repositories.MealEntryRepository(db);
+        var repo = sp.GetRequiredService<IMealEntryRepository>();
 
         FieldAsync<MealEntryType>(
             name: "add",

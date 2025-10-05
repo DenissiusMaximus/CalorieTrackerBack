@@ -12,9 +12,9 @@ namespace CalorieTracker.Graphql
 {
     public class FoodItemMutation : ObjectGraphType
     {
-        public FoodItemMutation(IDbConnection db)
+        public FoodItemMutation(IServiceProvider sp)
         {
-            var foodItemRepository = new FoodItemRepository(db);
+            var foodItemRepository = sp.GetRequiredService<IFoodItemRepository>();
             
             Field<FoodItemType>("createFoodItem")
              .Argument<NonNullGraphType<StringGraphType>>("name")

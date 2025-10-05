@@ -9,9 +9,9 @@ namespace CalorieTracker.Graphql;
 
 public class MealEntryQuery : ObjectGraphType<object>
 {
-    public MealEntryQuery(IDbConnection db)
+    public MealEntryQuery(IServiceProvider sp)
     {
-        var repo = new MealEntryRepository(db);
+        var repo = sp.GetRequiredService<IMealEntryRepository>();
         
         FieldAsync<MealEntryType>(
             name: "getByUserId",

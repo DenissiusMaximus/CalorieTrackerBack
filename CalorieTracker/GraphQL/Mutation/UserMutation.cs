@@ -8,9 +8,9 @@ namespace CalorieTracker.Graphql;
 
 public class UserMutation : ObjectGraphType<Object> 
 {
-    public UserMutation(IDbConnection db, JwtService jwtService)
+    public UserMutation(IServiceProvider sp, JwtService jwtService)
     {
-        var repo = new UserRepository(db);
+        var repo = sp.GetRequiredService<IUserRepository>();
         
         FieldAsync<UserAuthType>(
             name: "registration",

@@ -10,9 +10,9 @@ namespace CalorieTracker.GraphQL
 {
     public class MealTypeMutation: ObjectGraphType
     {
-        public MealTypeMutation(IDbConnection db) 
+        public MealTypeMutation(IServiceProvider sp) 
         {
-            var mealTypeRepository = new MealTypeRepository(db);
+            var mealTypeRepository = sp.GetRequiredService<IMealTypeRepository>();
             
             Field<MealTypeType>("addMealType").Argument<NonNullGraphType<AddMealTypeInputType>>("mealType").ResolveAsync(async context => 
             {
