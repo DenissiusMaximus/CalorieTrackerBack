@@ -8,10 +8,8 @@ namespace CalorieTracker.GraphQL
 {
     public class MealTypeQuery: ObjectGraphType
     {
-        public MealTypeQuery(IServiceProvider sp) 
+        public MealTypeQuery(IMealTypeRepository mealTypeRepository) 
         {
-            var mealTypeRepository = sp.GetRequiredService<IMealTypeRepository>();
-            
             Field<ListGraphType<MealTypeType>>("mealTypes").Argument<NonNullGraphType<IntGraphType>>("userId").ResolveAsync(async context => 
             {
                 var userId = context.GetArgument<int>("userId");

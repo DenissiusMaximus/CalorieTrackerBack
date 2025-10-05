@@ -8,10 +8,8 @@ namespace CalorieTracker.Graphql;
 
 public class CalorieLimitQuery : ObjectGraphType<object>
 {
-    public CalorieLimitQuery(IServiceProvider sp)
+    public CalorieLimitQuery(ICalorieLimitRepository repo)
     {
-        var repo = sp.GetRequiredService<ICalorieLimitRepository>();
-        
         FieldAsync<CalorieLimitType>(
             name: "getLast",
             resolve: async context =>

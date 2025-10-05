@@ -10,10 +10,8 @@ namespace CalorieTracker.Graphql
 {
     public class CalorieMutation : ObjectGraphType
     {
-        public CalorieMutation(IServiceProvider sp)
+        public CalorieMutation(INutritionRepository<Calorie> calorieRepository)
         {
-            var calorieRepository = sp.GetRequiredService<INutritionRepository<Calorie>>();
-            
             Field<CalorieType>("createCalorie")
                 .Argument<NonNullGraphType<CalorieInputType>>("calorie")
                 .ResolveAsync(async context =>
@@ -31,12 +29,12 @@ namespace CalorieTracker.Graphql
                 });
 
             Field<CalorieType>("getCalorieByFoodItemId")
-               .Argument<NonNullGraphType<IntGraphType>>("id")
-               .ResolveAsync(async context =>
-               {
-                   var argument = context.GetArgument<int>("id");
-                   return await calorieRepository.GetByFoodItemIdAsync(argument);
-               });
+                .Argument<NonNullGraphType<IntGraphType>>("id")
+                .ResolveAsync(async context =>
+                {
+                    var argument = context.GetArgument<int>("id");
+                    return await calorieRepository.GetByFoodItemIdAsync(argument);
+                });
         }
     }
 }

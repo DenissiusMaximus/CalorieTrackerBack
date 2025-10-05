@@ -10,10 +10,8 @@ namespace CalorieTracker.Graphql
 {
     public class NutrientMutation : ObjectGraphType
     {
-        public NutrientMutation(IServiceProvider sp)
+        public NutrientMutation(INutritionRepository<Nutrient> nutrientRepository)
         {
-            var nutrientRepository = sp.GetRequiredService<INutritionRepository<Nutrient>>();
-            
             Field<NutrientType>("createNutrient")
                 .Argument<NonNullGraphType<NutrientInputType>>("nutrient")
                 .ResolveAsync(async context =>

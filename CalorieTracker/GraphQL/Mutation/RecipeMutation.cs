@@ -8,47 +8,50 @@ using GraphQL.Types;
 
 namespace CalorieTracker.GraphQL
 {
-    public class RecipeMutation: ObjectGraphType
+    public class RecipeMutation : ObjectGraphType
     {
-        public RecipeMutation(IServiceProvider sp)
+        public RecipeMutation(IRecipeRepository recipeRepository)
         {
-            var recipeRepository = sp.GetRequiredService<IRecipeRepository>();
-            
-            Field<RecipeType>("addRecipe").Argument<NonNullGraphType<AddRecipeInputType>>("recipe").ResolveAsync(async context =>
+            Field<RecipeType>("addRecipe").Argument<NonNullGraphType<AddRecipeInputType>>("recipe").ResolveAsync(async
+                context =>
             {
                 var recipe = context.GetArgument<Recipe>("recipe");
                 return await recipeRepository.CreateAsync(recipe);
             });
 
-            Field<RecipeType>("updateRecipe").Argument<NonNullGraphType<UpdateRecipeInputType>>("recipe").ResolveAsync(async context =>
-            {
-                var recipe = context.GetArgument<Recipe>("recipe");
-                return await recipeRepository.UpdateAsync(recipe);
-            });
+            Field<RecipeType>("updateRecipe").Argument<NonNullGraphType<UpdateRecipeInputType>>("recipe")
+                .ResolveAsync(async context =>
+                {
+                    var recipe = context.GetArgument<Recipe>("recipe");
+                    return await recipeRepository.UpdateAsync(recipe);
+                });
 
-            Field<RecipeType>("deleteRecipe").Argument<NonNullGraphType<IntGraphType>>("recipeId").Argument<NonNullGraphType<IntGraphType>>("userId").ResolveAsync(async context =>
-            {
-                var recipeId = context.GetArgument<int>("recipeId");
-                var userId = context.GetArgument<int>("userId");
-                return await recipeRepository.DeleteAsync(recipeId, userId);
-            });
+            Field<RecipeType>("deleteRecipe").Argument<NonNullGraphType<IntGraphType>>("recipeId")
+                .Argument<NonNullGraphType<IntGraphType>>("userId").ResolveAsync(async context =>
+                {
+                    var recipeId = context.GetArgument<int>("recipeId");
+                    var userId = context.GetArgument<int>("userId");
+                    return await recipeRepository.DeleteAsync(recipeId, userId);
+                });
 
-            Field<IngredientType>("addIngredient").Argument<NonNullGraphType<IntGraphType>>("recipeId").Argument<NonNullGraphType<IngredientInputType>>("ingredient").ResolveAsync(async context =>
-            {
-                var recipeId = context.GetArgument<int>("recipeId");
-                var ingridient = context.GetArgument<Ingredient>("ingredient");
-                ingridient.RecipeId = recipeId;
+            Field<IngredientType>("addIngredient").Argument<NonNullGraphType<IntGraphType>>("recipeId")
+                .Argument<NonNullGraphType<IngredientInputType>>("ingredient").ResolveAsync(async context =>
+                {
+                    var recipeId = context.GetArgument<int>("recipeId");
+                    var ingridient = context.GetArgument<Ingredient>("ingredient");
+                    ingridient.RecipeId = recipeId;
 
-                return await recipeRepository.AddIngridientAsync(ingridient);
-            });
+                    return await recipeRepository.AddIngridientAsync(ingridient);
+                });
 
-            Field<IngredientType>("removeIngredient").Argument<NonNullGraphType<IntGraphType>>("recipeId").Argument<NonNullGraphType<IntGraphType>>("ingredientId").ResolveAsync(async context =>
-            {
-                var recipeId = context.GetArgument<int>("recipeId");
-                var ingredientId = context.GetArgument<int>("ingredientId");
+            Field<IngredientType>("removeIngredient").Argument<NonNullGraphType<IntGraphType>>("recipeId")
+                .Argument<NonNullGraphType<IntGraphType>>("ingredientId").ResolveAsync(async context =>
+                {
+                    var recipeId = context.GetArgument<int>("recipeId");
+                    var ingredientId = context.GetArgument<int>("ingredientId");
 
-                return await recipeRepository.RemoveIngridientAsync(ingredientId, recipeId);
-            });
+                    return await recipeRepository.RemoveIngridientAsync(ingredientId, recipeId);
+                });
         }
     }
 }

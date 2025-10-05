@@ -9,10 +9,10 @@ public class AppQuery : ObjectGraphType<Object>
 {
     public AppQuery(IServiceProvider sp)
     {
-        Field<MealEntryQuery>("mealEntry").Resolve(context => new { sp });
-        Field<CalorieLimitQuery>("calorieLimit").Resolve(context => new { sp });
-        Field<MealTypeQuery>("mealType").Resolve(context => new { sp });
-        Field<RecipeQuery>("recipe").Resolve(context => new { sp });
+        Field<MealEntryQuery>("mealEntry").Resolve(context => new { });
+        Field<CalorieLimitQuery>("calorieLimit").Resolve(context => new { });
+        Field<MealTypeQuery>("mealType").Resolve(context => new { });
+        Field<RecipeQuery>("recipe").Resolve(context => new { });
         
     }
 }

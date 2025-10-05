@@ -9,10 +9,8 @@ namespace CalorieTracker.GraphQL
 {
     public class RecipeQuery: ObjectGraphType
     {
-        public RecipeQuery(IServiceProvider sp)
+        public RecipeQuery(IRecipeRepository recipeRepository)
         {
-            var recipeRepository = sp.GetRequiredService<IRecipeRepository>();
-            
             Field<ListGraphType<RecipeType>>("recipes").Argument<NonNullGraphType<IntGraphType>>("userId").ResolveAsync(async context =>
             {
                 var userId = context.GetArgument<int>("userId");
