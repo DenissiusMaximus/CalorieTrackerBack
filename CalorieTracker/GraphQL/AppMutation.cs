@@ -1,6 +1,5 @@
-﻿using System.Data;
-using CalorieTracker.GraphQL;
-using CalorieTracker.Models;
+﻿using CalorieTracker.GraphQL;
+using CalorieTracker.GraphQL.Mutation;
 using GraphQL.Types;
 
 namespace CalorieTracker.Graphql;
@@ -17,5 +16,6 @@ public class AppMutation : ObjectGraphType<Object>
         Field<NutrientMutation>("nutrient").Resolve(context => new { });
         Field<CalorieMutation>("calorie").Resolve(context => new { });
         Field<RecipeMutation>("recipe").Resolve(context => new { });
+        Field<FoodItemFullMutation>("foodItemFull").Resolve(context => new { });
     }
 }

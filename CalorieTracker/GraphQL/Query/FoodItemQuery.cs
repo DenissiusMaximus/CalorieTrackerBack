@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Graphql.Types;
+﻿using CalorieTracker.Graphql;
+using CalorieTracker.Graphql.Types;
 using CalorieTracker.Repositories;
 using GraphQL;
 using GraphQL.Types;
@@ -20,9 +21,7 @@ namespace CalorieTracker.GraphQL.Query
             Field<ListGraphType<FoodItemType>>("getAllFoodItems")
                 .ResolveAsync(async context =>
                 {
-                    var userContext = context.UserContext as GraphqlUserContext;
-                    int userId = userContext?.UserId
-                             ?? throw new InvalidOperationException();
+                    int userId = context.GetUserId();
                     return await foodItemRepository.GetAllAsync(userId);
                 });
         }

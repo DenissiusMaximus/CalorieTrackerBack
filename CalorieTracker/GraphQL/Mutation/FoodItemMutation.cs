@@ -1,12 +1,10 @@
 ﻿using CalorieTracker.Graphql.Types;
+using CalorieTracker.GraphQL.Inputs;
+using CalorieTracker.GraphQL.Types;
 using CalorieTracker.Models;
 using CalorieTracker.Repositories;
-using CalorieTracker.Repositories.Nutrition;
 using GraphQL;
-using GraphQL.Builders;
-using GraphQL.Resolvers;
 using GraphQL.Types;
-using System.Data;
 
 namespace CalorieTracker.Graphql
 {
@@ -20,9 +18,7 @@ namespace CalorieTracker.Graphql
                 .ResolveAsync(async context =>
                 {
                     string name = context.GetArgument<string>("name");
-                    var userContext = context.UserContext as GraphqlUserContext;
-                    int userId = userContext?.UserId
-                        ?? throw new InvalidOperationException();
+                    int userId = context.GetUserId();
                     int? externalId = context.GetArgument<int>("externalId");
                     return await foodItemRepository.CreateAsync(name, userId, externalId);
                 });
@@ -40,9 +36,7 @@ namespace CalorieTracker.Graphql
                 .ResolveAsync(async context =>
                 {
                     int id = context.GetArgument<int>("id");
-                    var userContext = context.UserContext as GraphqlUserContext;
-                    int userId = userContext?.UserId
-                             ?? throw new InvalidOperationException();
+                    int userId = context.GetUserId();
                     return await foodItemRepository.DeleteAsync(id, userId);
                 });
         }

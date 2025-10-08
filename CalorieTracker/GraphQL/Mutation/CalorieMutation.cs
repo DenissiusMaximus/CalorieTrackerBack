@@ -1,7 +1,5 @@
-﻿using System.Data;
-using CalorieTracker.Graphql.Types;
+﻿using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
-using CalorieTracker.Repositories;
 using CalorieTracker.Repositories.Nutrition;
 using GraphQL;
 using GraphQL.Types;
