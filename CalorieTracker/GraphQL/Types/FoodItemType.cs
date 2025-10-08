@@ -10,9 +10,9 @@ namespace CalorieTracker.Graphql.Types
             Name = "FoodItemType";
             Field(f => f.Id);
             Field(f => f.Name);
-            Field(f => f.UserId);
+            Field(f => f.UserId, nullable: true);
             Field(f => f.CreatedAt);
-            Field(f => f.ExternalId);
+            Field(f => f.ExternalId, nullable: true);
         }
     }
 }

@@ -27,14 +27,6 @@ namespace CalorieTracker.Graphql
                    var argument = context.GetArgument<Nutrient>("nutrient");
                    return await nutrientRepository.UpdateAsync(argument);
                });
-
-            Field<NutrientType>("getNutrientByFoodItemId")
-              .Argument<NonNullGraphType<IntGraphType>>("id")
-              .ResolveAsync(async context =>
-              {
-                  var argument = context.GetArgument<int>("id");
-                  return await nutrientRepository.GetByFoodItemIdAsync(argument);
-              });
         }
     }
 }

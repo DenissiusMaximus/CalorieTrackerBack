@@ -33,6 +33,7 @@ builder.Services.AddScoped<INutritionRepository<Calorie>, CalorieRepository>();
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 builder.Services.AddScoped<IRecipeEntryRepository, RecipeEntryRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IFoodItemFullRepository, FoodItemFullRepository>();
 
 builder.Services.AddScoped<ISchema, AppSchema>(services => new AppSchema(services));
 
@@ -41,11 +42,14 @@ builder.Services.AddGraphQL(b => b
     .AddSystemTextJson()
     .AddDataLoader()
     .AddGraphTypes()
+    .AddErrorInfoProvider(opt => opt.ExposeExceptionDetails = true)
     .AddUserContextBuilder(sp =>
     {
         var requestServices = sp.RequestServices;
 
         var http = requestServices.GetRequiredService<IHttpContextAccessor>();
+        
+        
         var token = http.HttpContext.Items["JwtToken"] as string;
 
         var jwtService = requestServices.GetRequiredService<JwtService>();
@@ -59,8 +63,6 @@ builder.Services.AddGraphQL(b => b
     }));
 
 builder.Services.AddScoped<CalorieRepository>();
-
-builder.Services.AddScoped<FoodItemMutation>();
 
 var app = builder.Build();
 
