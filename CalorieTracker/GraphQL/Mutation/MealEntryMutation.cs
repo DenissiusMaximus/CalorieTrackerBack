@@ -17,9 +17,7 @@ public class MealEntryMutation : ObjectGraphType<Object>
             ))
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var id = userContext?.UserId
-                         ?? throw new InvalidOperationException();
+                var id = context.GetUserId();
 
                 var mealEntryInput = context.GetArgument<MealEntry>("mealEntry");
 

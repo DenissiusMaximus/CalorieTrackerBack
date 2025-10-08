@@ -14,9 +14,7 @@ public class MealEntryQuery : ObjectGraphType<object>
         Field<MealEntryType>("getByUserId")
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var id = userContext?.UserId
-                         ?? throw new InvalidOperationException();
+                var id = context.GetUserId();
 
                 return await repo.GetByUserId(id);
             });
@@ -27,9 +25,7 @@ public class MealEntryQuery : ObjectGraphType<object>
             ))
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var userId = userContext?.UserId
-                             ?? throw new InvalidOperationException();
+                var userId = context.GetUserId();
 
                 var id = context.GetArgument<int>("id");
 
@@ -47,9 +43,7 @@ public class MealEntryQuery : ObjectGraphType<object>
             ))
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var userId = userContext?.UserId
-                             ?? throw new InvalidOperationException();
+                var userId =  context.GetUserId();
 
                 var consumedAt = context.GetArgument<DateTime>("date");
 

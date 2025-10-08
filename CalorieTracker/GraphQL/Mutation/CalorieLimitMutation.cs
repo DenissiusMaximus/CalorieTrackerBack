@@ -17,9 +17,7 @@ public class CalorieLimitMutation : ObjectGraphType<object>
             ))
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var id = userContext?.UserId
-                         ?? throw new InvalidOperationException();
+                var id = context.GetUserId();
 
                 var limit = context.GetArgument<decimal>("limit");
 
@@ -32,9 +30,7 @@ public class CalorieLimitMutation : ObjectGraphType<object>
             ))
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var userId = userContext?.UserId
-                         ?? throw new InvalidOperationException();
+                var userId = context.GetUserId();
 
                 var limitId = context.GetArgument<int>("id");
 
