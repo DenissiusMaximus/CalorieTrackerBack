@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using CalorieTracker.Models;
 using Dapper;
+using GraphQL;
 
 namespace CalorieTracker.Repositories;
 
@@ -29,7 +30,7 @@ public class MealEntryRepository : IMealEntryRepository
         }
         catch (Exception ex)
         {
-            throw new Exception("Error get by id", ex);
+            throw new ExecutionError("Error get by id", ex);
         }
     }
 
@@ -49,7 +50,7 @@ public class MealEntryRepository : IMealEntryRepository
         }
         catch (Exception ex)
         {
-            throw new Exception("Error get bu user id", ex);
+            throw new ExecutionError("Error get bu user id", ex);
         }
     }
 
@@ -69,7 +70,7 @@ public class MealEntryRepository : IMealEntryRepository
         }
         catch (Exception ex)
         {
-            throw new Exception("Error get by consumed at", ex);
+            throw new ExecutionError("Error get by consumed at", ex);
         }
     }
     
@@ -99,7 +100,7 @@ public class MealEntryRepository : IMealEntryRepository
         }
         catch (Exception ex)
         {
-            throw new Exception("Error creating meal entry", ex);
+            throw new ExecutionError("Error creating meal entry", ex);
         }
     }
 }

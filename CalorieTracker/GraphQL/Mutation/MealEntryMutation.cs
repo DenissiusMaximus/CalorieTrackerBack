@@ -11,12 +11,11 @@ public class MealEntryMutation : ObjectGraphType<Object>
 {
     public MealEntryMutation(IMealEntryRepository repo)
     {
-        FieldAsync<MealEntryType>(
-            name: "add",
-            arguments: new QueryArguments(
+        Field<MealEntryType>("add")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<MealEntryInputType>> { Name = "mealEntry" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var id = userContext?.UserId
@@ -37,7 +36,6 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 };
 
                 return repo.Create(mealEntry);
-            }
-        );
+            });
     }
 }

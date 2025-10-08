@@ -11,12 +11,11 @@ public class CalorieLimitMutation : ObjectGraphType<object>
 {
     public CalorieLimitMutation(ICalorieLimitRepository repo)
     {
-        FieldAsync<CalorieLimitType>(
-            name: "add",
-            arguments: new QueryArguments(
+        Field<CalorieLimitType>("add")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<DecimalGraphType>> { Name = "limit" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var id = userContext?.UserId
@@ -25,15 +24,13 @@ public class CalorieLimitMutation : ObjectGraphType<object>
                 var limit = context.GetArgument<decimal>("limit");
 
                 return repo.CreateCalorieLimit(id, limit);
-            }
-        );
+            });
         
-        FieldAsync<CalorieLimitType>(
-            name: "delete",
-            arguments: new QueryArguments(
+        Field<CalorieLimitType>("delete")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<IntGraphType>> { Name = "id" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var userId = userContext?.UserId
@@ -50,8 +47,7 @@ public class CalorieLimitMutation : ObjectGraphType<object>
                 }
                 
                 return await repo.DeleteCalorieLimit(limitId);
-            }
-        );
+            });
 
     }
 }

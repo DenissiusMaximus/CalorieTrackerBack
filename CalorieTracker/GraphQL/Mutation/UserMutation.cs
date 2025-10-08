@@ -10,13 +10,12 @@ public class UserMutation : ObjectGraphType<Object>
 {
     public UserMutation(IUserRepository repo, JwtService jwtService)
     {
-        FieldAsync<UserAuthType>(
-            name: "registration",
-            arguments: new QueryArguments(
+        Field<UserAuthType>("registration")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
@@ -27,16 +26,14 @@ public class UserMutation : ObjectGraphType<Object>
                 var refreshToken = jwtService.GenerateRefreshToken(user.Id);
                 
                 return new {user, accessToken, refreshToken};
-            }
-        );
+            });
         
-        FieldAsync<UserAuthType>(
-            name: "login",
-            arguments: new QueryArguments(
+        Field<UserAuthType>("login")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
@@ -48,16 +45,14 @@ public class UserMutation : ObjectGraphType<Object>
                 var refreshToken = jwtService.GenerateRefreshToken(user.Id);
                 
                 return new {user, accessToken, refreshToken};
-            }
-        );
+            });
         
-        FieldAsync<BooleanGraphType>(
-            name: "delete",
-            arguments: new QueryArguments(
+        Field<BooleanGraphType>("delete")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
@@ -72,38 +67,33 @@ public class UserMutation : ObjectGraphType<Object>
                 var user = await repo.DeleteUser(login, password);
                 
                 return user is null;
-            }
-        );
+            });
         
-        FieldAsync<StringGraphType>(
-            name: "refreshToken",
-            arguments: new QueryArguments(
+        Field<StringGraphType>("refreshToken")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "refreshToken" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var refreshToken = context.GetArgument<string>("refreshToken");
                 
-                var userId = jwtService.ValidateToken(refreshToken)
+                var userId = jwtService.ValidateRefreshToken(refreshToken)
                     ?? throw new ExecutionError("Invalid refresh token");
                 
                 var newAccessToken = jwtService.GenerateAccessToken(userId);
                 
                 return newAccessToken;
-            }
-        );
+            });
         
         
         //TEST
-        FieldAsync<StringGraphType>(
-            name: "testToken",
-            resolve: async context =>
+        Field<StringGraphType>("testToken")
+            .ResolveAsync(async context =>
             {
                 var id = context.GetUserId();
                 
                 return id.ToString();
-            }
-        );
+            });
         
     }
 

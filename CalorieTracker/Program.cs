@@ -50,7 +50,7 @@ builder.Services.AddGraphQL(b => b
 
         var jwtService = requestServices.GetRequiredService<JwtService>();
 
-        var userId = jwtService.ValidateToken(token);
+        var userId = jwtService.ValidateAccessToken(token);
 
         return new GraphqlUserContext
         {

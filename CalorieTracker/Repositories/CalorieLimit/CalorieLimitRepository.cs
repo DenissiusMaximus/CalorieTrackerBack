@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using CalorieTracker.Models;
 using Dapper;
+using GraphQL;
 
 namespace CalorieTracker.Repositories;
 
@@ -25,7 +26,7 @@ public class CalorieLimitRepository : ICalorieLimitRepository
         }
         catch
         {
-            throw new Exception("Failed get calorie limit");
+            throw new ExecutionError("Failed get calorie limit");
         }
     }
     
@@ -41,7 +42,7 @@ public class CalorieLimitRepository : ICalorieLimitRepository
         }
         catch
         {
-            throw new Exception("Failed get calorie limit");
+            throw new ExecutionError("Failed get calorie limit");
         }
     }
     
@@ -57,7 +58,7 @@ public class CalorieLimitRepository : ICalorieLimitRepository
         }
         catch
         {
-            throw new Exception("Failed create calorie limit");
+            throw new ExecutionError("Failed create calorie limit");
         }
     }
 
@@ -73,7 +74,7 @@ public class CalorieLimitRepository : ICalorieLimitRepository
         }
         catch
         {
-            throw new Exception("Failed delete calorie limit");
+            throw new ExecutionError("Failed delete calorie limit");
         }
     }
 }

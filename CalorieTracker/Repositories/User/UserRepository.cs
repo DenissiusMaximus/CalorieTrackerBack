@@ -26,7 +26,7 @@ public class UserRepository : IUserRepository
         }
         catch
         {
-            throw new Exception("Failed to get user from database");
+            throw new ExecutionError("Failed to get user from database");
         }
        
     }
@@ -45,7 +45,7 @@ public class UserRepository : IUserRepository
         }
         catch(Exception ex)
         {
-            throw new Exception("Failed create user", ex);
+            throw new ExecutionError("Failed create user", ex);
         }
         
     }
@@ -82,7 +82,7 @@ public class UserRepository : IUserRepository
         }
         catch
         {
-            throw new Exception("Error deleting user");
+            throw new ExecutionError("Error deleting user");
         }
     }
 }

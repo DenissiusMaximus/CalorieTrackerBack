@@ -11,24 +11,21 @@ public class MealEntryQuery : ObjectGraphType<object>
 {
     public MealEntryQuery(IMealEntryRepository repo)
     {
-        FieldAsync<MealEntryType>(
-            name: "getByUserId",
-            resolve: async context =>
+        Field<MealEntryType>("getByUserId")
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var id = userContext?.UserId
                          ?? throw new InvalidOperationException();
 
                 return await repo.GetByUserId(id);
-            }
-        );
+            });
 
-        FieldAsync<MealEntryType>(
-            name: "getByMealEntryId",
-            arguments: new QueryArguments(
+        Field<MealEntryType>("getByMealEntryId")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<IntGraphType>> { Name = "id" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var userId = userContext?.UserId
@@ -42,15 +39,13 @@ public class MealEntryQuery : ObjectGraphType<object>
                     throw new ExecutionError("You are not authorized to view this entry");
 
                 return res;
-            }
-        );
+            });
 
-        FieldAsync<MealEntryType>(
-            name: "getByConsumedType",
-            arguments: new QueryArguments(
+        Field<MealEntryType>("getByConsumedType")
+            .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<DateGraphType>> { Name = "date" }
-            ),
-            resolve: async context =>
+            ))
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var userId = userContext?.UserId
@@ -64,7 +59,6 @@ public class MealEntryQuery : ObjectGraphType<object>
                     throw new ExecutionError("You are not authorized to view this entry");
 
                 return res;
-            }
-        );
+            });
     }
 }

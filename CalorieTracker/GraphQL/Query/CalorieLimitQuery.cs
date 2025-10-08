@@ -10,9 +10,8 @@ public class CalorieLimitQuery : ObjectGraphType<object>
 {
     public CalorieLimitQuery(ICalorieLimitRepository repo)
     {
-        FieldAsync<CalorieLimitType>(
-            name: "getLast",
-            resolve: async context =>
+        Field<CalorieLimitType>("getLast")
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var userId = userContext?.UserId
@@ -21,20 +20,17 @@ public class CalorieLimitQuery : ObjectGraphType<object>
                 var result = await repo.GetByUserId(userId);
 
                 return result.Count > 0 ? result[^1] : null;
-            }
-        );
+            });
 
-        FieldAsync<ListGraphType<CalorieLimitType>>(
-            name: "getList",
-            resolve: async context =>
+        Field<ListGraphType<CalorieLimitType>>("getList")
+            .ResolveAsync(async context =>
             {
                 var userContext = context.UserContext as GraphqlUserContext;
                 var userId = userContext?.UserId
                          ?? throw new InvalidOperationException();
                 
                 return await repo.GetByUserId(userId);
-            }
-            );
+            });
 
     }
 }
