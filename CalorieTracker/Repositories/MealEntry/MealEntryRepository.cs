@@ -19,9 +19,7 @@ public class MealEntryRepository : IMealEntryRepository
         try
         {
             if (_db.State != ConnectionState.Open)
-            {
                 _db.Open();
-            }
             
             var sql = @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
                 FROM Meal_Entry WHERE id = @id";

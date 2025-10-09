@@ -61,10 +61,8 @@ public class UserRepository : IUserRepository
             {
                 return user;
             }
-            else
-            {
-                return null;
-            }
+            
+        return null;
     }
 
     public async Task<User?> DeleteUser(string login, string password)

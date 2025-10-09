@@ -97,6 +97,6 @@ app.UseRouting();
 
 app.UseGraphQL();
 app.UseGraphQLGraphiQL();
-// app.UseGraphQLAltair();
+app.UseGraphQLAltair();
 
 app.Run();

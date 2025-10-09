@@ -16,10 +16,13 @@ namespace CalorieTracker.Repositories.Nutrition
 
         public async Task<Calorie> CreateAsync(Calorie calorie)
         {
+            if (_db.State != ConnectionState.Open)
+                _db.Open();
+            
             var sql = @"INSERT INTO Calorie (calorie_amount, food_item_id)
-                VALUES (@calorie_amount, @food_item_id)";
+                VALUES (@calorie_amount, @food_item_id); SELECT CAST(SCOPE_IDENTITY() as int);";
 
-            var id = await _db.ExecuteAsync(sql, new
+            var id = await _db.QuerySingleAsync<int>(sql, new
             {
                 calorie_amount = calorie.CalorieAmount,
                 food_item_id = calorie.FoodItemId
