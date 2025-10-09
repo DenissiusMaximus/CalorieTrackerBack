@@ -17,12 +17,15 @@ namespace CalorieTracker.Repositories
 
         public async Task<FoodItem> CreateAsync(string name, int userId, int? externalId)
         {
+            if (_db.State != ConnectionState.Open)
+                _db.Open();
+
             string sql = @"INSERT INTO Food_Item
-                VALUES (@name, @userId, @createdAt, @externalId)";
+                VALUES (@name, @userId, @createdAt, @externalId) SELECT SCOPE_IDENTITY()";
 
             DateTime dateNow = DateTime.Now;
 
-            int id = await _db.ExecuteAsync(sql, new
+            int id = await _db.QuerySingleAsync<int>(sql, new 
             {
                 name,
                 userId,

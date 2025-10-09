@@ -19,6 +19,7 @@ namespace CalorieTracker.GraphQL.Mutation
                {
                    var foodItemFull = context.GetArgument<FoodItemFull>("foodItemFull");
                    int userId = context.GetUserId();
+                   foodItemFull.UserId = userId;
 
                    return await foodItemFullRepository.CreateAsync(foodItemFull);
                });

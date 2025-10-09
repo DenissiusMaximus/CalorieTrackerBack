@@ -50,6 +50,7 @@ builder.Services.AddGraphQL(b => b
         var http = requestServices.GetRequiredService<IHttpContextAccessor>();
         
         
+        
         var token = http.HttpContext.Items["JwtToken"] as string;
 
         var jwtService = requestServices.GetRequiredService<JwtService>();
