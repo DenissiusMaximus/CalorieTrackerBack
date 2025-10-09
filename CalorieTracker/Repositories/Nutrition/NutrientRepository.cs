@@ -17,9 +17,9 @@ namespace CalorieTracker.Repositories.Nutrition
         public async Task<Nutrient> CreateAsync(Nutrient nutrient)
         {
             var sql = @"INSERT INTO Nutrient (fat, protein, carbohydrates, food_item_id)
-                VALUES (@fat, @protein, @carbohydrates, @food_item_id)";
+                VALUES (@fat, @protein, @carbohydrates, @food_item_id) SELECT SCOPE_IDENTITY()";
 
-            var id = await _db.ExecuteAsync(sql, new
+            var id = await _db.QuerySingleAsync(sql, new
             {
                 fat = nutrient.Fat,
                 protein = nutrient.Protein,
