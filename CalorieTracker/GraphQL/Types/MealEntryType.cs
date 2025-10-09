@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Models;
+﻿using CalorieTracker.GraphQL.Types;
+using CalorieTracker.Models;
 using GraphQL.Types;
 
 namespace CalorieTracker.Graphql.Types;

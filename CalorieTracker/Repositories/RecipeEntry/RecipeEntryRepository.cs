@@ -4,13 +4,6 @@ using Dapper;
 
 namespace CalorieTracker.Repositories;
 
-public interface IRecipeEntryRepository
-{
-    Task<RecipeEntry> CreateMealEntry(RecipeEntry recipeEntry);
-    Task<RecipeEntry?> GetByMealEntryIdAsync(int mealEntryId);
-    Task<IEnumerable<RecipeEntry>> GetByRecipeIdAsync(int recipeId);
-}
-
 public class RecipeEntryRepository : IRecipeEntryRepository
 {
     private readonly IDbConnection _db;

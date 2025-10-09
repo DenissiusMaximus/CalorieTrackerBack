@@ -54,7 +54,7 @@ public class MealEntryRepository : IMealEntryRepository
         }
     }
 
-    public async Task<MealEntry> GetByConsumedAt(DateTime consumedAt)
+    public async Task<IEnumerable<MealEntry>> GetByConsumedAt(DateTime consumedAt)
     {
         try
         {
@@ -66,7 +66,7 @@ public class MealEntryRepository : IMealEntryRepository
             var sql = @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
                 FROM Meal_Entry WHERE consumed_at = @consumedAt";
 
-            return await _db.QuerySingleOrDefaultAsync<MealEntry>(sql, new { consumedAt });
+            return await _db.QueryAsync<MealEntry>(sql, new { consumedAt });
         }
         catch (Exception ex)
         {
@@ -103,4 +103,5 @@ public class MealEntryRepository : IMealEntryRepository
             throw new ExecutionError("Error creating meal entry", ex);
         }
     }
+
 }
