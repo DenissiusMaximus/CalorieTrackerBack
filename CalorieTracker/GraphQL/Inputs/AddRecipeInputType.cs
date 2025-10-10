@@ -9,8 +9,7 @@ namespace CalorieTracker.GraphQL.Inputs
         {
             Field<NonNullGraphType<StringGraphType>>("name");
             Field<StringGraphType>("description");
-            Field<NonNullGraphType<IntGraphType>>("userId");
-            Field<ListGraphType<IngredientInputType>>("ingredients");
+            Field<NonNullGraphType<ListGraphType<IngredientInputType>>>("ingredients");
         }
     }
 }
