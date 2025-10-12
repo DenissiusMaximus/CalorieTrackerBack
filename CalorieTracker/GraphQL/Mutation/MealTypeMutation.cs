@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using CalorieTracker.Graphql;
 using CalorieTracker.GraphQL.Inputs;
 using CalorieTracker.GraphQL.Types;
 using CalorieTracker.Models;
@@ -12,23 +13,23 @@ namespace CalorieTracker.GraphQL
     {
         public MealTypeMutation(IMealTypeRepository mealTypeRepository) 
         {
-            Field<MealTypeType>("addMealType").Argument<NonNullGraphType<AddMealTypeInputType>>("mealType").ResolveAsync(async context => 
+            Field<MealTypeType>("addMealType").Argument<NonNullGraphType<StringGraphType>>("name").ResolveAsync(async context =>
             {
-                var mealType = context.GetArgument<MealType>("mealType");
-                return await mealTypeRepository.CreateAsync(mealType);
+                var name = context.GetArgument<string>("name");
+                return await mealTypeRepository.CreateAsync(new MealType { Name = name, UserId = context.GetUserId()});
             });
 
             Field<MealTypeType>("updateMealType").Argument<NonNullGraphType<UpdateMealTypeInputType>>("mealType").ResolveAsync(async context =>
             {
                 var mealType = context.GetArgument<MealType>("mealType");
+                mealType.UserId = context.GetUserId();
                 return await mealTypeRepository.UpdateAsync(mealType);
             });
 
-            Field<MealTypeType>("deleteMealType").Argument<NonNullGraphType<IntGraphType>>("id").Argument<NonNullGraphType<IntGraphType>>("userId").ResolveAsync(async context =>
+            Field<MealTypeType>("deleteMealType").Argument<NonNullGraphType<IntGraphType>>("id").ResolveAsync(async context =>
             {
                 var id = context.GetArgument<int>("id");
-                var userId = context.GetArgument<int>("userId");
-                return await mealTypeRepository.DeleteAsync(id, userId); 
+                return await mealTypeRepository.DeleteAsync(id, context.GetUserId()); 
             });
         }
     }
