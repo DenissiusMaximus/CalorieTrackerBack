@@ -33,12 +33,14 @@ public class RecipeEntryRepository : IRecipeEntryRepository
         return recipeEntry;
     }
 
-    public async Task<RecipeEntry?> GetByMealEntryIdAsync(int mealEntryId)
+    public async Task<IEnumerable<RecipeEntry>?> GetByMealEntryIdAsync(int mealEntryId)
     {
         var sql = @"SELECT id, recipe_id AS RecipeId, meal_entry_id AS MealEntryId 
             FROM Recipe_Entry WHERE meal_entry_id = @mealEntryId";
 
-        return await _db.QuerySingleOrDefaultAsync<RecipeEntry>(sql, new { mealEntryId });
+        var res = await _db.QueryAsync<RecipeEntry>(sql, new { mealEntryId });
+        
+        return res;
     }
     
     public async Task<IEnumerable<RecipeEntry>> GetByRecipeIdAsync(int recipeId)

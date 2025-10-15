@@ -33,7 +33,7 @@ public class MealEntryMutation : ObjectGraphType<Object>
                     ConsumedAt = consumedAt
                 };
 
-                return repo.Create(mealEntry);
+                return repo.CreateAsync(mealEntry);
             });
     }
 }
