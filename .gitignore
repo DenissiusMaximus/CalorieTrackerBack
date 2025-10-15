@@ -4,3 +4,5 @@ obj/
 .idea/
 CalorieTracker.sln.DotSettings.user
 CalorieTracker/appsettings.json
+CalorieTrackerTest.csproj
+CalorieTracker.sln

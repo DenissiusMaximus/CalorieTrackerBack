@@ -1,4 +1,3 @@
-using CalorieTracker.Controllers;
 using CalorieTracker.Graphql;
 using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
