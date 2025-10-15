@@ -25,6 +25,7 @@ builder.Services.AddScoped<AppQuery>();
 builder.Services.AddScoped<AppMutation>();
 builder.Services.AddScoped<AppSchema>();
 
+builder.Services.AddScoped<IMealEntryFullRepository, MealEntryFullRepository>();
 builder.Services.AddScoped<ICalorieLimitRepository, CalorieLimitRepository>();
 builder.Services.AddScoped<IFoodEntryRepository, FoodEntryRepository>();
 builder.Services.AddScoped<IFoodItemRepository, FoodItemRepository>();

@@ -24,9 +24,9 @@ public class UserRepository : IUserRepository
             
             return result;
         }
-        catch
+        catch(Exception ex)
         {
-            throw new ExecutionError("Failed to get user from database");
+            throw new ExecutionError("Failed to get user from database", ex);
         }
        
     }
