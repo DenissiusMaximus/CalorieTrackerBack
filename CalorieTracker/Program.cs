@@ -1,12 +1,15 @@
-using CalorieTracker.Repositories;
-using GraphQL;
-using GraphQL.Types;
-using Microsoft.Data.SqlClient;
-using System.Data;
+using CalorieTracker.Controllers;
 using CalorieTracker.Graphql;
 using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
+using CalorieTracker.Repositories;
 using CalorieTracker.Repositories.Nutrition;
+using CalorieTracker.Services;
+using GraphQL;
+using GraphQL.Types;
+using GraphQLParser;
+using Microsoft.Data.SqlClient;
+using System.Data;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -63,7 +66,7 @@ builder.Services.AddGraphQL(b => b
         };
     }));
 
-builder.Services.AddScoped<CalorieRepository>();
+builder.Services.AddTransient<FatSecretTokenService>();
 
 var app = builder.Build();
 
