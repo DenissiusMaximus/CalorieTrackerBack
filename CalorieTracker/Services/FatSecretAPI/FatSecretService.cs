@@ -17,9 +17,9 @@ namespace CalorieTracker.Services.FatSecretAPI
         }
 
 
-        public async Task<List<SearchFood>> SearchFood(string name)
+        public async Task<List<FoodAPI>> SearchFoodByName(string name)
         {
-            var result = new List<SearchFood>();
+            var result = new List<FoodAPI>();
             var json = await SearchByFatSecret(new Dictionary<string, string>() {
                 { "method", "foods.search.v4" },
                 { "search_expression", name },
@@ -34,51 +34,72 @@ namespace CalorieTracker.Services.FatSecretAPI
             {
                 return result;
             }
-
             foreach (var food in foods)
             {
-                var id = Convert.ToInt32(food["food_id"]);
-                var foodName = food["food_name"]?.ToString();
-
-                var imageUrl = food["food_images"]?["food_image"]?.First?["image_url"]?.ToString();
-
-                var servings = food["servings"]?["serving"];
-                JToken? serving100g = null;
-
-                if (servings is JArray)
+                var parsed = ParseFoodFromJson(food);
+                if (parsed != null)
                 {
-                    serving100g = servings.FirstOrDefault(s =>
-                        s["measurement_description"]?.ToString() == "g" &&
-                        s["number_of_units"]?.ToString() == "100.000");
+                    result.Add(parsed);
                 }
-                else if (servings is JObject singleServing)
-                {
-                    serving100g = singleServing;
-                }
-
-                if (serving100g == null)
-                {
-                    continue;
-                }
-
-                result.Add(new SearchFood
-                {
-                    Id = id,
-                    FoodName = foodName,
-                    ImageUrl = imageUrl,
-                    CalorieAmount = Convert.ToDecimal(serving100g["calories"])
-                });
             }
+
             return result;
         }
 
 
-        public async Task<string?> SearchFood(int id)
+        public async Task<FoodAPI?> SearchFoodById(int id)
         {
-            return await SearchByFatSecret(new Dictionary<string, string>() {
+            var json = await SearchByFatSecret(new Dictionary<string, string>() {
                 { "method", "food.get.v5" },
                 { "food_id", id.ToString() },
-                { "format", "json" }});
+                { "format", "json" },
+                { "include_food_images", "true" }
+            });
+
+            var jObj = JObject.Parse(json);
+            var food = jObj["food"];
+
+            if (food == null)
+            {
+                return null;
+            }
+
+            return ParseFoodFromJson(food);
+        }
+
+
+        private FoodAPI? ParseFoodFromJson(JToken food)
+        {
+            var id = Convert.ToInt32(food["food_id"]);
+            var foodName = food["food_name"]?.ToString();
+            var imageUrl = food["food_images"]?["food_image"]?.First?["image_url"]?.ToString();
+
+            var servings = food["servings"]?["serving"];
+            JToken? serving100g = null;
+
+            if (servings is JArray)
+            {
+                serving100g = servings.FirstOrDefault(s =>
+                    s["measurement_description"]?.ToString() == "g" &&
+                    s["number_of_units"]?.ToString() == "100.000");
+            }
+            else if (servings is JObject singleServing)
+            {
+                serving100g = singleServing;
+            }
+
+            if (serving100g == null)
+            {
+                return null;
+            }
+
+            return new FoodAPI
+            {
+                Id = id,
+                FoodName = foodName,
+                ImageUrl = imageUrl,
+                CalorieAmount = Convert.ToDecimal(serving100g["calories"])
+            };
         }
 
 
@@ -98,6 +119,61 @@ namespace CalorieTracker.Services.FatSecretAPI
                 { "method", "recipe.get.v2" },
                 { "recipe_id", id.ToString() },
                 { "format", "json" }});
+
+            /*var json =*/
+
+            /*var jObj = JObject.Parse(json);
+            var recipe = jObj["recipe"];
+            if (recipe == null)
+            {
+                return null;
+            }
+            //var id = Convert.ToInt32(food["food_id"]);
+            var foodName = recipe["recipe_name"]?.ToString();
+            var recipeDescription = recipe["recipe_description"]?.ToString();
+            var imageUrl = recipe["recipe_images"]?["recipe_image"]?.First?.ToString();
+
+            var serving = recipe["serving_sizes"]?["serving"];
+
+            decimal? calories = null;
+            if (serving != null)
+            {
+                calories = Convert.ToDecimal(serving["calories"]);
+            }
+
+            var ingredientNames = new List<string>();
+            var ingredients = recipe["ingredients"]?["ingredient"];
+            */
+            /*Console.Write(ingredients);*//*
+            if (ingredients is JArray ingArray)
+            {
+                foreach (var ing in ingArray)
+                {
+                    var name = ing["food_name"]?.ToString();
+                    if (!string.IsNullOrWhiteSpace(name))
+                        ingredientNames.Add(name);
+                }
+            }
+            else if (ingredients is JObject ingObj)
+            {
+                var name = ingObj["food_name"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(name))
+                    ingredientNames.Add(name);
+            }
+            return "";
+*/
+            /*return new SearchFood
+            {
+                Id = id,
+                FoodName = foodName,
+                ImageUrl = imageUrl,
+                CalorieAmount = Convert.ToDecimal(serving100g["calories"])
+            }*/
+            ;
+            /*return await SearchByFatSecret(new Dictionary<string, string>() {
+                { "method", "recipe.get.v2" },
+                { "recipe_id", id.ToString() },
+                { "format", "json" }});*/
         }
 
 
