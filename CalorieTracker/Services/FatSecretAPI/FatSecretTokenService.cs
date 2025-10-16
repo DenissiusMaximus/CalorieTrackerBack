@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace CalorieTracker.Services
+namespace CalorieTracker.Services.FatSecretAPI
 {
     public class FatSecretTokenService
     {
