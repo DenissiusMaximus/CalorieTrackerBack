@@ -4,8 +4,10 @@ namespace CalorieTracker.Repositories;
 
 public interface IMealEntryRepository
 {
-    Task<MealEntry> GetById(int id);
-    Task<IEnumerable<MealEntry>> GetByUserId(int id);
-    Task<IEnumerable<MealEntry>> GetByConsumedAt(DateTime consumedAt);
-    Task<MealEntry> Create(Models.MealEntry mealEntry);
+    Task<MealEntry?> GetByIdAsync(int id);
+    Task<IEnumerable<MealEntry>> GetByUserIdAsync(int userId);
+    Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt);
+    Task<bool> DeleteAsync(int id);
+    Task<MealEntry?> CreateAsync(MealEntry mealEntry);
+    Task<MealEntry> UpdateAsync(MealEntry mealEntry);
 }

@@ -14,94 +14,85 @@ public class MealEntryRepository : IMealEntryRepository
         _db = db;
     }
 
-    public async Task<MealEntry> GetById(int id)
+    public async Task<MealEntry?> GetByIdAsync(int id)
     {
-        try
-        {
-            if (_db.State != ConnectionState.Open)
-            {
-                _db.Open();
-            }
-            
-            var sql = @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
-                FROM Meal_Entry WHERE id = @id";
+        var sql =
+            @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            FROM Meal_Entry WHERE id = @id";
 
-            return await _db.QuerySingleOrDefaultAsync<Models.MealEntry>(sql, new { id });
-        }
-        catch (Exception ex)
-        {
-            throw new ExecutionError("Error get by id", ex);
-        }
+        return await _db.QuerySingleOrDefaultAsync<MealEntry>(sql, new { id });
     }
 
-    public async Task<IEnumerable<MealEntry>> GetByUserId(int id)
+    public async Task<IEnumerable<MealEntry>> GetByUserIdAsync(int userId)
     {
-        try
-        {
-            if (_db.State != ConnectionState.Open)
-            {
-                _db.Open();
-            }
-            
-            var sql = @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
-                FROM Meal_Entry WHERE user_id = @id";
+        var sql =
+            @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            FROM Meal_Entry WHERE user_id = @userId";
 
-            return await _db.QueryAsync<MealEntry>(sql, new { id });
-        }
-        catch (Exception ex)
-        {
-            throw new ExecutionError("Error get bu user id", ex);
-        }
+        return await _db.QueryAsync<MealEntry>(sql, new { userId });
     }
 
-    public async Task<IEnumerable<MealEntry>> GetByConsumedAt(DateTime consumedAt)
+    public async Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt)
     {
-        try
-        {
-            if (_db.State != ConnectionState.Open)
-            {
-                _db.Open();
-            }
-            
-            var sql = @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
-                FROM Meal_Entry WHERE consumed_at = @consumedAt";
+        var sql =
+            @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            FROM Meal_Entry
+            WHERE consumed_at = @consumedAt AND user_id = @userId";
 
-            return await _db.QueryAsync<MealEntry>(sql, new { consumedAt });
-        }
-        catch (Exception ex)
-        {
-            throw new ExecutionError("Error get by consumed at", ex);
-        }
-    }
-    
-    public async Task<MealEntry> Create(MealEntry mealEntry)
-    {
-        try
-        {
-            if (_db.State != ConnectionState.Open)
-            {
-                _db.Open();
-            }
-            
-            var sql = @"INSERT INTO Meal_Entry
-                VALUES (@userId, @weightGrams, @mealTypeId, @consumedAt)";
-
-            var id = await _db.ExecuteAsync(sql, new
-            {
-                userId = mealEntry.UserId,
-                weightGrams = mealEntry.WeightGrams,
-                mealTypeId = mealEntry.MealTypeId,
-                consumedAt = mealEntry.ConsumedAt
-            });
-
-            mealEntry.Id = id;
-
-            return mealEntry;
-        }
-        catch (Exception ex)
-        {
-            throw new ExecutionError("Error creating meal entry", ex);
-        }
+        return await _db.QueryAsync<MealEntry>(sql, new { consumedAt, userId });
     }
 
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var sql = @"DELETE FROM Meal_Entry WHERE id = @id";
+
+        var rowsAffected = await _db.ExecuteAsync(sql, new { id });
+
+        return rowsAffected > 0;
+    }
+
+    public async Task<MealEntry?> CreateAsync(MealEntry mealEntry)
+    {
+        mealEntry.ConsumedAt = mealEntry.ConsumedAt.Date;
+
+        var sql = @"INSERT INTO Meal_Entry
+            VALUES (@userId, @weightGrams, @mealTypeId, @consumedAt);
+            SELECT CAST(SCOPE_IDENTITY() as int);";
+
+        var id = await _db.QuerySingleAsync<int?>(sql, new
+        {
+            userId = mealEntry.UserId,
+            weightGrams = mealEntry.WeightGrams,
+            mealTypeId = mealEntry.MealTypeId,
+            consumedAt = mealEntry.ConsumedAt
+        });
+
+        if (id is null)
+            return null;
+
+        mealEntry.Id = id.Value;
+
+        return mealEntry;
+    }
+
+    public async Task<MealEntry> UpdateAsync(MealEntry mealEntry)
+    {
+        var sql = @"UPDATE Meal_Entry
+            SET user_id = @userId,
+                weight_grams = @weightGrams,
+                meal_type_id = @mealTypeId,
+                consumed_at = @consumedAt
+            WHERE id = @id";
+
+        await _db.ExecuteAsync(sql, new
+        {
+            id = mealEntry.Id,
+            userId = mealEntry.UserId,
+            weightGrams = mealEntry.WeightGrams,
+            mealTypeId = mealEntry.MealTypeId,
+            consumedAt = mealEntry.ConsumedAt
+        });
+
+        return mealEntry;
+    }
 }

@@ -24,9 +24,9 @@ public class UserRepository : IUserRepository
             
             return result;
         }
-        catch
+        catch(Exception ex)
         {
-            throw new ExecutionError("Failed to get user from database");
+            throw new ExecutionError("Failed to get user from database", ex);
         }
        
     }
@@ -61,10 +61,8 @@ public class UserRepository : IUserRepository
             {
                 return user;
             }
-            else
-            {
-                return null;
-            }
+            
+        return null;
     }
 
     public async Task<User?> DeleteUser(string login, string password)

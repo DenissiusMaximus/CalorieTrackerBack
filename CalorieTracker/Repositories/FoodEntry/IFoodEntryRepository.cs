@@ -5,6 +5,6 @@ namespace CalorieTracker.Repositories
     public interface IFoodEntryRepository
     {
         public Task<FoodEntry> CreateAsync(FoodEntry foodEntry);
-        public Task<FoodEntry?> GetByMealEntryIdAsync(int mealEntryId);
+        public Task<IEnumerable<FoodEntry>?> GetByMealEntryIdAsync(int mealEntryId);
     }
 }
