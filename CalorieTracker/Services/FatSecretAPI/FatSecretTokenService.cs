@@ -25,7 +25,7 @@ namespace CalorieTracker.Services.FatSecretAPI
                 { "scope", "premier" },
                 { "grant_type", "client_credentials" }
             };
-
+                
             var content = new FormUrlEncodedContent(values);
             var response = await client.PostAsync("https://oauth.fatsecret.com/connect/token", content);
 

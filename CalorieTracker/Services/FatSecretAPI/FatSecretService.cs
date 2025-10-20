@@ -1,9 +1,5 @@
-﻿using CalorieTracker.Models;
-using GraphQLParser;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Linq;
+﻿using Newtonsoft.Json.Linq;
 using System.Net.Http.Headers;
-using System.Reflection;
 
 namespace CalorieTracker.Services.FatSecretAPI
 {
@@ -55,6 +51,10 @@ namespace CalorieTracker.Services.FatSecretAPI
                 { "format", "json" },
                 { "include_food_images", "true" }
             });
+            if(json == null)
+            {
+                return null;
+            }
 
             var jObj = JObject.Parse(json);
             var food = jObj["food"];
@@ -72,6 +72,10 @@ namespace CalorieTracker.Services.FatSecretAPI
         {
             var id = Convert.ToInt32(food["food_id"]);
             var foodName = food["food_name"]?.ToString();
+            if (foodName == null)
+            {
+                return null;
+            }
             var imageUrl = food["food_images"]?["food_image"]?.First?["image_url"]?.ToString();
 
             var servings = food["servings"]?["serving"];
@@ -119,61 +123,6 @@ namespace CalorieTracker.Services.FatSecretAPI
                 { "method", "recipe.get.v2" },
                 { "recipe_id", id.ToString() },
                 { "format", "json" }});
-
-            /*var json =*/
-
-            /*var jObj = JObject.Parse(json);
-            var recipe = jObj["recipe"];
-            if (recipe == null)
-            {
-                return null;
-            }
-            //var id = Convert.ToInt32(food["food_id"]);
-            var foodName = recipe["recipe_name"]?.ToString();
-            var recipeDescription = recipe["recipe_description"]?.ToString();
-            var imageUrl = recipe["recipe_images"]?["recipe_image"]?.First?.ToString();
-
-            var serving = recipe["serving_sizes"]?["serving"];
-
-            decimal? calories = null;
-            if (serving != null)
-            {
-                calories = Convert.ToDecimal(serving["calories"]);
-            }
-
-            var ingredientNames = new List<string>();
-            var ingredients = recipe["ingredients"]?["ingredient"];
-            */
-            /*Console.Write(ingredients);*//*
-            if (ingredients is JArray ingArray)
-            {
-                foreach (var ing in ingArray)
-                {
-                    var name = ing["food_name"]?.ToString();
-                    if (!string.IsNullOrWhiteSpace(name))
-                        ingredientNames.Add(name);
-                }
-            }
-            else if (ingredients is JObject ingObj)
-            {
-                var name = ingObj["food_name"]?.ToString();
-                if (!string.IsNullOrWhiteSpace(name))
-                    ingredientNames.Add(name);
-            }
-            return "";
-*/
-            /*return new SearchFood
-            {
-                Id = id,
-                FoodName = foodName,
-                ImageUrl = imageUrl,
-                CalorieAmount = Convert.ToDecimal(serving100g["calories"])
-            }*/
-            ;
-            /*return await SearchByFatSecret(new Dictionary<string, string>() {
-                { "method", "recipe.get.v2" },
-                { "recipe_id", id.ToString() },
-                { "format", "json" }});*/
         }
 
 
