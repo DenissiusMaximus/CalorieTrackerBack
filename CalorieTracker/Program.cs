@@ -3,7 +3,7 @@ using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
 using CalorieTracker.Repositories;
 using CalorieTracker.Repositories.Nutrition;
-using CalorieTracker.Services;
+using CalorieTracker.Services.FatSecretAPI;
 using GraphQL;
 using GraphQL.Types;
 using GraphQLParser;

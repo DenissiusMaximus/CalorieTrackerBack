@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace CalorieTracker.Services
+namespace CalorieTracker.Services.FatSecretAPI
 {
     public class FatSecretTokenService
     {
@@ -25,7 +25,7 @@ namespace CalorieTracker.Services
                 { "scope", "premier" },
                 { "grant_type", "client_credentials" }
             };
-
+                
             var content = new FormUrlEncodedContent(values);
             var response = await client.PostAsync("https://oauth.fatsecret.com/connect/token", content);
 
