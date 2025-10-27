@@ -17,6 +17,6 @@ public class AppQuery : ObjectGraphType<Object>
         Field<CalorieQuery>("calorie").Resolve(context => new { });
         Field<NutrientQuery>("nutrient").Resolve(context => new { });
         Field<FoodItemQuery>("foodItem").Resolve(context => new { });
-        
+        Field<UserQuery>("user").Resolve(context => new { });
     }
 }
