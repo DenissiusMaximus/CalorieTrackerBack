@@ -9,7 +9,7 @@ public partial class UserQuery : ObjectGraphType<Object>
 {
     public UserQuery(IUserRepository repo)
     {
-        Field<BooleanGraphType>("ifLoginExists")
+        Field<BooleanGraphType>("loginExists")
             .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" }
             ))
