@@ -111,5 +111,6 @@ app.UseRouting();
 app.UseGraphQL();
 app.UseGraphQLGraphiQL();
 app.UseGraphQLAltair();
+app.UseCors();
 
 app.Run();
