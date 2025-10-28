@@ -68,6 +68,15 @@ builder.Services.AddGraphQL(b => b
 
 builder.Services.AddTransient<FatSecretTokenService>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()!)
+            .AllowAnyMethod()
+            .AllowAnyHeader();
+    });
+});
 var app = builder.Build();
 
 app.Use(async (context, next) =>
