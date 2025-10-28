@@ -20,5 +20,15 @@ public class MealEntryQuery : ObjectGraphType<object>
                 return await mealEntryFullRepo.GetFullMealEntriesByUserIdAsync(id);
             });
 
+        Field<ListGraphType<MealEntryFullType>>("getByDate")
+            .Argument<NonNullGraphType<DateGraphType>>("date")
+            .ResolveAsync(async context =>
+            {
+                var id = context.GetUserId();
+                var date = context.GetArgument<DateTime>("date");
+                
+                return await mealEntryFullRepo.GetFullMealEntriesByDateAsync(id, date);
+            });
+
     }
 }
