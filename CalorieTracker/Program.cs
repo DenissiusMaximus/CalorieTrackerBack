@@ -77,7 +77,13 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader();
     });
 });
+
+builder.WebHost.UseUrls("http://localhost:7032");
+
 var app = builder.Build();
+
+app.UseCors();
+
 
 app.Use(async (context, next) =>
 {
@@ -99,11 +105,13 @@ app.Use(async (context, next) =>
     await next();
 });
 
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
 }
+
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -111,6 +119,5 @@ app.UseRouting();
 app.UseGraphQL();
 app.UseGraphQLGraphiQL();
 app.UseGraphQLAltair();
-app.UseCors();
 
 app.Run();

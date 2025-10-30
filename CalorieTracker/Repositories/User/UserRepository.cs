@@ -9,7 +9,7 @@ namespace CalorieTracker.Repositories;
 public class UserRepository : IUserRepository
 {
     private IDbConnection _db;
-    
+
     public UserRepository(IDbConnection db)
     {
         _db = db;
@@ -21,14 +21,13 @@ public class UserRepository : IUserRepository
         {
             var sql = "SELECT id, login, password_hash AS PasswordHash, salt FROM [User] WHERE login = @login";
             var result = await _db.QueryFirstOrDefaultAsync<User>(sql, new { login });
-            
+
             return result;
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             throw new ExecutionError("Failed to get user from database", ex);
         }
-       
     }
 
     public async Task<User?> CreateUser(string login, string password)
@@ -36,32 +35,31 @@ public class UserRepository : IUserRepository
         try
         {
             string passwordHash = HashAlgorithmService.HashPassword(password, out string stringSalt);
-            
+
             var sql = "INSERT INTO [User] (login, password_hash, salt) VALUES (@login, @passwordHash, @stringSalt)";
-            
+
             var result = await _db.ExecuteAsync(sql, new { login, passwordHash, stringSalt });
-            
+
             return result > 0 ? await GetByLogin(login) : null;
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             throw new ExecutionError("Failed create user", ex);
         }
-        
     }
 
     public async Task<User?> ValidateUser(string login, string password)
     {
-            var user = await GetByLogin(login);
-            
-            if (user.Salt == null)
-                throw new Exception("Salt is null");
+        var user = await GetByLogin(login);
 
-            if (HashAlgorithmService.VerifyPassword(password, user.Salt, user.PasswordHash))
-            {
-                return user;
-            }
-            
+        if (user.Salt == null)
+            throw new Exception("Salt is null");
+
+        if (HashAlgorithmService.VerifyPassword(password, user.Salt, user.PasswordHash))
+        {
+            return user;
+        }
+
         return null;
     }
 
@@ -69,13 +67,13 @@ public class UserRepository : IUserRepository
     {
         try
         {
-            if(await ValidateUser(login, password) is null)
+            if (await ValidateUser(login, password) is null)
                 throw new Exception("Invalid password");
-            
+
             var sql = "DELETE FROM [User] WHERE login = @login";
-            
+
             var result = await _db.ExecuteAsync(sql, new { login });
-            
+
             return result > 0 ? await GetByLogin(login) : null;
         }
         catch
