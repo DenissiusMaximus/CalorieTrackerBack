@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using CalorieTracker.GraphQL.Types;
 using CalorieTracker.Repositories;
 using GraphQL;
 using GraphQL.Types;
@@ -7,7 +8,7 @@ namespace CalorieTracker.Graphql;
 
 public partial class UserQuery : ObjectGraphType<Object> 
 {
-    public UserQuery(IUserRepository repo)
+    public UserQuery(IUserRepository userRepo, ICalorieLimitRepository calorieLimitRepo)
     {
         Field<BooleanGraphType>("loginExists")
             .Arguments(new QueryArguments(
@@ -17,11 +18,25 @@ public partial class UserQuery : ObjectGraphType<Object>
             {
                 var login = context.GetArgument<string>("login");
                 
-                var user = await repo.GetByLogin(login);
+                var user = await userRepo.GetByLogin(login);
                 
                 return user != null;
             });
+        
+        Field<UserInfoType>("getUserInfo")
+            .ResolveAsync(async context =>
+            {
+                var id = context.GetUserId();
 
+                var user = await userRepo.GetById(id);
+                var calorieLimits = await calorieLimitRepo.GetByUserId(id);
+                
+                return new
+                {
+                    user,
+                    calorieLimits
+                };
+            });
     }
     
 }

@@ -37,6 +37,7 @@ builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
 builder.Services.AddScoped<IRecipeEntryRepository, RecipeEntryRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFoodItemFullRepository, FoodItemFullRepository>();
+builder.Services.AddScoped<ITokenBlacklistRepository, TokenBlacklistRepository>();
 
 builder.Services.AddScoped<ISchema, AppSchema>(services => new AppSchema(services));
 
@@ -46,7 +47,7 @@ builder.Services.AddGraphQL(b => b
     .AddDataLoader()
     .AddGraphTypes()
     .AddErrorInfoProvider(opt => opt.ExposeExceptionDetails = true)
-    .AddUserContextBuilder(sp =>
+    .AddUserContextBuilder(async sp =>
     {
         var requestServices = sp.RequestServices;
 
@@ -58,7 +59,7 @@ builder.Services.AddGraphQL(b => b
 
         var jwtService = requestServices.GetRequiredService<JwtService>();
 
-        var userId = jwtService.ValidateAccessToken(token);
+        var userId = await jwtService.ValidateAccessToken(token);
 
         return new GraphqlUserContext
         {
