@@ -45,8 +45,10 @@ public class UserMutation : ObjectGraphType<Object>
                 var login = context.GetArgument<string>("login");
                 var password = context.GetArgument<string>("password");
                 
-                var user = await userRepo.ValidateUser(login, password)
-                    ?? throw new ExecutionError("Invalid login or password");
+                var user = await userRepo.ValidateUser(login, password);
+                
+                if(user == null)
+                    return null;
                 
                 var accessToken = jwtService.GenerateAccessToken(user.Id);
                 var refreshToken = jwtService.GenerateRefreshToken(user.Id);
@@ -67,9 +69,9 @@ public class UserMutation : ObjectGraphType<Object>
                 var id = context.GetUserId();
                 
                 var userToDelete = await userRepo.GetByLogin(login);
-                
+
                 if (userToDelete == null || userToDelete.Id != id)
-                    throw new ExecutionError("You can delete only your own account");
+                    return false;
                 
                 var user = await userRepo.DeleteUser(login, password);
                 
@@ -113,7 +115,7 @@ public class UserMutation : ObjectGraphType<Object>
         
         
         //TEST
-        Field<StringGraphType>("testToken")
+        Field<StringGraphType>("getUserId")
             .ResolveAsync(async context =>
             {
                 var id = context.GetUserId();
