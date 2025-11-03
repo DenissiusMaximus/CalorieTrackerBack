@@ -6,7 +6,7 @@ namespace CalorieTracker.Graphql;
 
 public class AppMutation : ObjectGraphType<Object>
 {
-    public AppMutation(IServiceProvider sp, JwtService jwtService)
+    public AppMutation()
     {
         Field<UserMutation>("user").Resolve(context => new { });
         Field<MealEntryMutation>("mealEntry").Resolve(context => new { });

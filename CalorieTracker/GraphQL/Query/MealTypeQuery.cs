@@ -7,20 +7,19 @@ using GraphQL.Types;
 
 namespace CalorieTracker.GraphQL
 {
-    public class MealTypeQuery: ObjectGraphType
+    public class MealTypeQuery : ObjectGraphType
     {
-        public MealTypeQuery(IMealTypeRepository mealTypeRepository) 
+        public MealTypeQuery(IMealTypeRepository mealTypeRepository)
         {
-            Field<ListGraphType<MealTypeType>>("mealTypes").ResolveAsync(async context => 
-            {
-                return await mealTypeRepository.GetAllAsync(context.GetUserId());
-            });
+            Field<ListGraphType<MealTypeType>>("mealTypes")
+                .ResolveAsync(async context => { return await mealTypeRepository.GetAllAsync(context.GetUserId()); });
 
-            Field<MealTypeType>("mealType").Argument<NonNullGraphType<IntGraphType>>("mealTypeId").ResolveAsync(async context =>
-            {
-                var recipeId = context.GetArgument<int>("mealTypeId");
-                return await mealTypeRepository.GetByIdAsync(recipeId);
-            });
+            Field<MealTypeType>("mealType")
+                .Argument<NonNullGraphType<IntGraphType>>("mealTypeId").ResolveAsync(async context =>
+                {
+                    var recipeId = context.GetArgument<int>("mealTypeId");
+                    return await mealTypeRepository.GetByIdAsync(recipeId);
+                });
         }
     }
 }

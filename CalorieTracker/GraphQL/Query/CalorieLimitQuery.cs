@@ -23,9 +23,7 @@ public class CalorieLimitQuery : ObjectGraphType<object>
         Field<ListGraphType<CalorieLimitType>>("getList")
             .ResolveAsync(async context =>
             {
-                var userContext = context.UserContext as GraphqlUserContext;
-                var userId = userContext?.UserId
-                         ?? throw new InvalidOperationException();
+                var userId =  context.GetUserId();
                 
                 return await repo.GetByUserId(userId);
             });

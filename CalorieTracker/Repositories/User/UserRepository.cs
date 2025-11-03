@@ -15,37 +15,31 @@ public class UserRepository : IUserRepository
         _db = db;
     }
 
+    public async Task<User?> GetById(int id)
+    {
+        var sql = "SELECT id, login, password_hash AS PasswordHash, salt FROM [User] WHERE id = @id";
+        var result = await _db.QueryFirstOrDefaultAsync<User>(sql, new { id });
+
+        return result;
+    }
+
     public async Task<User?> GetByLogin(string login)
     {
-        try
-        {
-            var sql = "SELECT id, login, password_hash AS PasswordHash, salt FROM [User] WHERE login = @login";
-            var result = await _db.QueryFirstOrDefaultAsync<User>(sql, new { login });
+        var sql = "SELECT id, login, password_hash AS PasswordHash, salt FROM [User] WHERE login = @login";
+        var result = await _db.QueryFirstOrDefaultAsync<User>(sql, new { login });
 
-            return result;
-        }
-        catch (Exception ex)
-        {
-            throw new ExecutionError("Failed to get user from database", ex);
-        }
+        return result;
     }
 
     public async Task<User?> CreateUser(string login, string password)
     {
-        try
-        {
-            string passwordHash = HashAlgorithmService.HashPassword(password, out string stringSalt);
+        string passwordHash = HashAlgorithmService.HashPassword(password, out string stringSalt);
 
-            var sql = "INSERT INTO [User] (login, password_hash, salt) VALUES (@login, @passwordHash, @stringSalt)";
+        var sql = "INSERT INTO [User] (login, password_hash, salt) VALUES (@login, @passwordHash, @stringSalt)";
 
-            var result = await _db.ExecuteAsync(sql, new { login, passwordHash, stringSalt });
+        var result = await _db.ExecuteAsync(sql, new { login, passwordHash, stringSalt });
 
-            return result > 0 ? await GetByLogin(login) : null;
-        }
-        catch (Exception ex)
-        {
-            throw new ExecutionError("Failed create user", ex);
-        }
+        return result > 0 ? await GetByLogin(login) : null;
     }
 
     public async Task<User?> ValidateUser(string login, string password)
@@ -65,20 +59,13 @@ public class UserRepository : IUserRepository
 
     public async Task<User?> DeleteUser(string login, string password)
     {
-        try
-        {
-            if (await ValidateUser(login, password) is null)
-                throw new Exception("Invalid password");
+        if (await ValidateUser(login, password) is null)
+            throw new Exception("Invalid password");
 
-            var sql = "DELETE FROM [User] WHERE login = @login";
+        var sql = "DELETE FROM [User] WHERE login = @login";
 
-            var result = await _db.ExecuteAsync(sql, new { login });
+        var result = await _db.ExecuteAsync(sql, new { login });
 
-            return result > 0 ? await GetByLogin(login) : null;
-        }
-        catch
-        {
-            throw new ExecutionError("Error deleting user");
-        }
+        return result > 0 ? await GetByLogin(login) : null;
     }
 }
