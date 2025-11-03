@@ -78,8 +78,6 @@ builder.Services.AddCors(options =>
     });
 });
 
-//builder.WebHost.UseUrls("http://localhost:7032");
-
 var app = builder.Build();
 
 app.UseCors();
