@@ -9,7 +9,6 @@ public class MealEntryInputType : InputObjectGraphType<MealEntry>
     {
         Field<StringGraphType>("id");
         Field<StringGraphType>("userId");
-        Field<DecimalGraphType>("weightGrams");
         Field<IntGraphType>("mealTypeId");
         Field<DateTimeGraphType>("consumedAt");
     }

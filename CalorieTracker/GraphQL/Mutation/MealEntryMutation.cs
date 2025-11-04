@@ -28,7 +28,6 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 var mealEntry = new MealEntry
                 {
                     UserId = id,
-                    WeightGrams = weightGrams,
                     MealTypeId = mealTypeId,
                     ConsumedAt = consumedAt
                 };

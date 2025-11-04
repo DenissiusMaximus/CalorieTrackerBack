@@ -10,4 +10,6 @@ public partial class RecipeEntry
     public int RecipeId { get; set; }
 
     public int MealEntryId { get; set; }
+    
+    public decimal WeightGrams { get; set; }
 }

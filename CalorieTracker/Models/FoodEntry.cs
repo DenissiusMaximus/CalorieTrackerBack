@@ -10,4 +10,6 @@ public partial class FoodEntry
     public int FoodItemId { get; set; }
 
     public int MealEntryId { get; set; }
+    
+    public decimal WeightGrams { get; set; }
 }

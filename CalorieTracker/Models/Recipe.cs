@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CalorieTracker.Models;
 
-public partial class Recipe
+public partial class Recipe : IMealEntryItem
 {
     public int Id { get; set; }
 

@@ -10,7 +10,6 @@ public class MealEntryType : ObjectGraphType<MealEntry>
     {
         Field(x => x.Id);
         Field(x => x.UserId);
-        Field(x => x.WeightGrams);
         Field(x => x.MealTypeId);
         Field(x => x.ConsumedAt);
     }
