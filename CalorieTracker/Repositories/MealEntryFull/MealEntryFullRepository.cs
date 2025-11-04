@@ -35,7 +35,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                 MealEntryId = mealEntry.Id, 
                 WeightGrams = weightGrams };   
             
-            var res = await foodEntryRepo.CreateAsync(newFoodEntry);
+            await foodEntryRepo.CreateAsync(newFoodEntry);
         }
         else if (typeof(T) == typeof(Recipe))
         {
