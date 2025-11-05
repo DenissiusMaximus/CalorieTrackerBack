@@ -53,13 +53,15 @@ builder.Services.AddGraphQL(b => b
 
         var http = requestServices.GetRequiredService<IHttpContextAccessor>();
         
-        
-        
         var token = http.HttpContext.Items["JwtToken"] as string;
+
 
         var jwtService = requestServices.GetRequiredService<JwtService>();
 
         var userId = await jwtService.ValidateAccessToken(token);
+
+        if (token is null)
+            userId = 0;
 
         return new GraphqlUserContext
         {
@@ -78,6 +80,8 @@ builder.Services.AddCors(options =>
             .AllowAnyHeader();
     });
 });
+
+// builder.WebHost.UseUrls("http://localhost:7032");
 
 var app = builder.Build();
 
@@ -118,5 +122,6 @@ app.UseRouting();
 app.UseGraphQL();
 app.UseGraphQLGraphiQL();
 app.UseGraphQLAltair();
+
 
 app.Run();

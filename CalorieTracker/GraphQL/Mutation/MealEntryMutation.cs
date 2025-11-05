@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using CalorieTracker.Graphql.Types;
+using CalorieTracker.GraphQL.Types;
 using CalorieTracker.Models;
 using CalorieTracker.Repositories;
 using GraphQL;
@@ -9,31 +10,40 @@ namespace CalorieTracker.Graphql;
 
 public class MealEntryMutation : ObjectGraphType<Object>
 {
-    public MealEntryMutation(IMealEntryRepository repo)
+    public MealEntryMutation(IMealEntryFullRepository mealEntryFullRepo, IFoodItemRepository foodItemRepo, IRecipeRepository recipeRepo)
     {
-        Field<MealEntryType>("add")
+        Field<BooleanGraphType>("addMealEntry")
             .Arguments(new QueryArguments(
-                new QueryArgument<NonNullGraphType<MealEntryInputType>> { Name = "mealEntry" }
+                new QueryArgument<NonNullGraphType<MealEntryInputType>> { Name = "mealEntryInput" }
             ))
             .ResolveAsync(async context =>
             {
-                var id = context.GetUserId();
+                var userId = context.GetUserId();
+                
+                var input = context.GetArgument<Dictionary<string, object>>("mealEntryInput");
 
-                var mealEntryInput = context.GetArgument<MealEntry>("mealEntry");
+                var mealTypeId = Convert.ToInt32(input["mealTypeId"]);
+                var weightGrams = Convert.ToDecimal(input["weightGrams"]);
+                var consumedAt = input.ContainsKey("consumedAt") ? (DateTime?)Convert.ToDateTime(input["consumedAt"]) : null;
+                var recipeId = input.ContainsKey("recipeId") ? (int?)Convert.ToInt32(input["recipeId"]) : null;
+                var foodItemId = input.ContainsKey("foodItemId") ? (int?)Convert.ToInt32(input["foodItemId"]) : null;
 
-                var weightGrams = context.GetArgument<decimal>("weightGrams");
-                var mealTypeId = context.GetArgument<int>("mealTypeId");
-                var consumedAt = context.GetArgument<DateTime>("consumedAt");
-
-                var mealEntry = new MealEntry
+                
+                if (foodItemId is not null)
                 {
-                    UserId = id,
-                    WeightGrams = weightGrams,
-                    MealTypeId = mealTypeId,
-                    ConsumedAt = consumedAt
-                };
+                    var foodItem = await foodItemRepo.GetByIdAsync(foodItemId.Value);
+                    var res = await mealEntryFullRepo.CreateAsync<FoodItem>(consumedAt, userId, foodItem, mealTypeId, weightGrams);
+                    
+                    return true;
+                }
+                else
+                {
+                    var recipe = await recipeRepo.GetByIdAsync(recipeId.Value);
+                    var res = await mealEntryFullRepo.CreateAsync<Recipe>(consumedAt, userId, recipe, mealTypeId, weightGrams);
 
-                return repo.CreateAsync(mealEntry);
+                    return true;
+                }
+                
             });
     }
 }

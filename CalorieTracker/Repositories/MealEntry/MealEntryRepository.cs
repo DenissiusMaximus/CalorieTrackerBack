@@ -17,7 +17,7 @@ public class MealEntryRepository : IMealEntryRepository
     public async Task<MealEntry?> GetByIdAsync(int id)
     {
         var sql =
-            @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
             FROM Meal_Entry WHERE id = @id";
 
         return await _db.QuerySingleOrDefaultAsync<MealEntry>(sql, new { id });
@@ -26,7 +26,7 @@ public class MealEntryRepository : IMealEntryRepository
     public async Task<IEnumerable<MealEntry>> GetByUserIdAsync(int userId)
     {
         var sql =
-            @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
             FROM Meal_Entry WHERE user_id = @userId";
 
         return await _db.QueryAsync<MealEntry>(sql, new { userId });
@@ -35,11 +35,21 @@ public class MealEntryRepository : IMealEntryRepository
     public async Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt)
     {
         var sql =
-            @"SELECT id, user_id AS UserId, weight_grams AS WeightGrams, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
             FROM Meal_Entry
             WHERE consumed_at = @consumedAt AND user_id = @userId";
 
         return await _db.QueryAsync<MealEntry>(sql, new { consumedAt, userId });
+    }
+    
+    public async Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt, int mealTypeId)
+    {
+        var sql =
+            @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            FROM Meal_Entry
+            WHERE CAST(consumed_at AS date) = CAST(@consumedAt AS date) AND user_id = @userId AND meal_type_id = @mealTypeId";
+
+        return await _db.QueryAsync<MealEntry>(sql, new { consumedAt, userId, mealTypeId });
     }
 
     public async Task<bool> DeleteAsync(int id)
@@ -56,13 +66,12 @@ public class MealEntryRepository : IMealEntryRepository
         mealEntry.ConsumedAt = mealEntry.ConsumedAt.Date;
 
         var sql = @"INSERT INTO Meal_Entry
-            VALUES (@userId, @weightGrams, @mealTypeId, @consumedAt);
+            VALUES (@userId, @mealTypeId, @consumedAt);
             SELECT CAST(SCOPE_IDENTITY() as int);";
 
         var id = await _db.QuerySingleAsync<int?>(sql, new
         {
             userId = mealEntry.UserId,
-            weightGrams = mealEntry.WeightGrams,
             mealTypeId = mealEntry.MealTypeId,
             consumedAt = mealEntry.ConsumedAt
         });
@@ -79,7 +88,6 @@ public class MealEntryRepository : IMealEntryRepository
     {
         var sql = @"UPDATE Meal_Entry
             SET user_id = @userId,
-                weight_grams = @weightGrams,
                 meal_type_id = @mealTypeId,
                 consumed_at = @consumedAt
             WHERE id = @id";
@@ -88,7 +96,6 @@ public class MealEntryRepository : IMealEntryRepository
         {
             id = mealEntry.Id,
             userId = mealEntry.UserId,
-            weightGrams = mealEntry.WeightGrams,
             mealTypeId = mealEntry.MealTypeId,
             consumedAt = mealEntry.ConsumedAt
         });

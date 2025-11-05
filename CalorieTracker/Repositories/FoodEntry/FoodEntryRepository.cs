@@ -25,16 +25,20 @@ namespace CalorieTracker.Repositories
 
         public async Task<FoodEntry> CreateAsync(FoodEntry foodEntry)
         {
-            var sql = @"INSERT INTO Food_Entry
-                VALUES (@foodItemId, @mealEntryId)";
+            var sql = @"
+                    INSERT INTO Food_Entry (food_item_id, meal_entry_id, weight_grams)
+                    OUTPUT INSERTED.id
+                    VALUES (@foodItemId, @mealEntryId, @weightGrams)";
 
-            var id = await _db.ExecuteAsync(sql, new
+            var id = await _db.ExecuteScalarAsync<int>(sql, new
             {
                 foodItemId = foodEntry.FoodItemId,
-                mealEntryId = foodEntry.MealEntryId
+                mealEntryId = foodEntry.MealEntryId,
+                weightGrams = foodEntry.WeightGrams
             });
 
             foodEntry.Id = Convert.ToInt32(id);
+
 
             return foodEntry;
         }

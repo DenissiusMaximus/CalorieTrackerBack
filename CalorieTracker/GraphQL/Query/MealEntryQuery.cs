@@ -12,22 +12,54 @@ public class MealEntryQuery : ObjectGraphType<object>
 {
     public MealEntryQuery(IMealEntryRepository mealEntryRepo, IMealEntryFullRepository mealEntryFullRepo)
     {
-        Field<ListGraphType<MealEntryFullType>>("getByUserId")
+        Field<MealEntryFullType>("getByUserId")
             .ResolveAsync(async context =>
             {
                 var id = context.GetUserId();
+
+                var nutritions = new Nutritions();
                 
-                return await mealEntryFullRepo.GetFullMealEntriesByUserIdAsync(id);
+                var mealEntries = await mealEntryFullRepo.GetFullMealEntriesByUserIdAsync(id);
+                
+                foreach (var item in mealEntries)
+                {
+                    nutritions.CalorieAmount += item?.Nutritions.CalorieAmount ?? 0;
+                    nutritions.Carbohydrates += item?.Nutritions.Carbohydrates ?? 0;
+                    nutritions.Fat += item?.Nutritions.Fat ?? 0;
+                    nutritions.Protein += item?.Nutritions.Protein ?? 0;
+                }
+
+                return new
+                {
+                    nutritions,
+                    mealEntries
+                };
             });
 
-        Field<ListGraphType<MealEntryFullType>>("getByDate")
+        Field<MealEntryFullType>("getByDate")
             .Argument<NonNullGraphType<DateGraphType>>("date")
             .ResolveAsync(async context =>
             {
                 var id = context.GetUserId();
                 var date = context.GetArgument<DateTime>("date");
+
+                var nutritions = new Nutritions();
                 
-                return await mealEntryFullRepo.GetFullMealEntriesByDateAsync(id, date);
+                var mealEntries = await mealEntryFullRepo.GetFullMealEntriesByDateAsync(id, date);
+                
+                foreach (var item in mealEntries)
+                {
+                    nutritions.CalorieAmount += item?.Nutritions.CalorieAmount ?? 0;
+                    nutritions.Carbohydrates += item?.Nutritions.Carbohydrates ?? 0;
+                    nutritions.Fat += item?.Nutritions.Fat ?? 0;
+                    nutritions.Protein += item?.Nutritions.Protein ?? 0;
+                }
+
+                return new
+                {
+                    nutritions,
+                    mealEntries
+                };
             });
 
     }

@@ -27,6 +27,9 @@ public class TokenBlacklistRepository : ITokenBlacklistRepository
     public async Task<bool> AddTokenToBlacklistAsync(string token, DateTime validUntil)
     {
         var sql = "INSERT INTO Token_Blacklist (token, valid_until) VALUES (@token, @validUntil)";
+        
+        await DeleteExpiredTokensAsync();
+        
         return await _db.ExecuteAsync(sql, new { token, validUntil }) > 0;
     }
     

@@ -12,8 +12,6 @@ public partial class MealEntry
     [BindNever]
     public int UserId { get; set; }
     
-    public decimal WeightGrams { get; set; }
-    
     public int MealTypeId { get; set; }
     
     public DateTime ConsumedAt { get; set; }

@@ -13,7 +13,7 @@ public class RecipeEntryRepository : IRecipeEntryRepository
         _db = db;
     }
 
-    public async Task<RecipeEntry?> CreateMealEntry(RecipeEntry recipeEntry)
+    public async Task<RecipeEntry?> CreateAsync(RecipeEntry recipeEntry)
     {
         var sql = @"INSERT INTO Recipe_Entry
             (recipe_id, meal_entry_id)
