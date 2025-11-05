@@ -66,5 +66,50 @@ namespace CalorieTracker.Repositories
             }
 
         }
+
+        public async Task<IEnumerable<FoodItemFullResult?>?> GetFoodByNameAsync(string name, int userId)
+        {
+            var foodItemRepo = new FoodItemRepository(_db);
+            IEnumerable<FoodItem?> foodItems = await foodItemRepo.GetByNameAsync(name, userId);
+
+            if (foodItems == null || !foodItems.Any())
+            {
+                return null;
+            }
+            else
+            {
+                var foodItemList = new List<FoodItemFullResult>();
+                var calorieRepo = new CalorieRepository(_db);
+                var nutrientRepo = new NutrientRepository(_db);
+
+                foreach (var foodItem in foodItems)
+                {
+                    if (foodItem == null)
+                    {
+                        continue;
+                    }
+
+                    if (foodItem.ExternalId == null)
+                    {
+                        var calorie = await calorieRepo.GetByFoodItemIdAsync(foodItem.Id);
+                        var nutrient = await nutrientRepo.GetByFoodItemIdAsync(foodItem.Id);
+
+                        foodItemList.Add(new FoodItemFullResult()
+                        {
+                            Calorie = calorie,
+                            Nutrient = nutrient,
+                            FoodItem = foodItem
+                        });
+                    }
+                    else
+                    {
+                        // fatsecret api
+                    }
+                }
+
+                return foodItemList;
+            }
+
+        }
     }
 }

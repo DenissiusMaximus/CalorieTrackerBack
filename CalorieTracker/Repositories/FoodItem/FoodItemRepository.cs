@@ -87,6 +87,16 @@ namespace CalorieTracker.Repositories
         }
 
 
+        public async Task<IEnumerable<FoodItem?>> GetByNameAsync(string name, int userId)
+        {
+            string sql = @"SELECT id, name, user_id AS UserId, 
+                created_at AS CreatedAt, external_id AS ExternalId 
+                FROM Food_Item WHERE name LIKE '%' + @name + '%' and user_id = @userId";
+
+            return await _db.QueryAsync<FoodItem>(sql, new { name, userId });
+        }
+
+
         public async Task<FoodItem> UpdateAsync(FoodItem foodItem)
         {
             string sql = @"UPDATE Food_Item 
