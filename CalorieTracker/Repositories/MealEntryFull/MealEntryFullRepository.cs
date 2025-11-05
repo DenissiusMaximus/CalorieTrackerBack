@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using CalorieTracker.Models;
+using CalorieTracker.Repositories.Nutrition;
 
 namespace CalorieTracker.Repositories;
 
@@ -101,16 +102,24 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         var mealEntryRepo = new MealEntryRepository(db);
         var mealEntry = await mealEntryRepo.GetByIdAsync(id);
 
+        var consumedAt = mealEntry?.ConsumedAt;
+        
+        var mealTypeRepo = new MealTypeRepository(db);
+        
+        MealType? mealType = null;
+        
+        if (mealEntry is not null)
+            mealType = await mealTypeRepo.GetByIdAsync(mealEntry.MealTypeId);
 
         var recipeEntryRepo = new RecipeEntryRepository(db);
         var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(id);
         var recipes = new List<Recipe>();
 
 
+        var recipeRepo = new RecipeRepository(db);
+        
         if (recipeEntries is not null)
         {
-            var recipeRepo = new RecipeRepository(db);
-
             foreach (var recipeEntry in recipeEntries)
             {
                 var res = await recipeRepo.GetByIdAsync(recipeEntry.RecipeId);
@@ -126,6 +135,8 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         var foodItemRepo = new FoodItemRepository(db);
 
         var foodItems = new List<FoodItem>();
+        
+        List<FoodItem> allFoodItems = new();
 
         if (foodEntries is not null)
         {
@@ -134,15 +145,52 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                 var res = await foodItemRepo.GetByIdAsync(foodEntry.FoodItemId);
 
                 if (res is not null)
+                {
                     foodItems.Add(res);
+                    allFoodItems.Add(res);
+                }
             }
+        }
+
+        var calorieRepo = new CalorieRepository(db);
+        var nutrientRepo = new NutrientRepository(db);
+        
+        var nutritions = new Nutritions();
+
+        foreach (var item in recipes)
+        {
+            var ingridients = await recipeRepo.GetIngridientsAsync(item.Id);
+
+            if (ingridients.Any())
+            {
+                foreach (var ingridient in ingridients)
+                {
+                    var foodItem = await foodItemRepo.GetByIdAsync(ingridient.FoodItemId);
+                    if (foodItem is not null)
+                    {
+                        allFoodItems.Add(foodItem);
+                    }
+                }
+            }
+        }
+        
+        foreach (var item in allFoodItems)
+        {
+            var calorie = await calorieRepo.GetByFoodItemIdAsync(item.Id);
+            var nutrient = await nutrientRepo.GetByFoodItemIdAsync(item.Id);
+            nutritions.CalorieAmount += calorie?.CalorieAmount ?? 0;
+            nutritions.Carbohydrates += nutrient?.Carbohydrates ?? 0;
+            nutritions.Fat += nutrient?.Fat ?? 0;
+            nutritions.Protein += nutrient?.Protein ?? 0;
         }
 
         return new MealEntryFull
         {
-            MealEntry = mealEntry,
+            MealType = mealType,
             Recipes = recipes,
-            FoodItems = foodItems
+            FoodItems = foodItems,
+            ConsumedAt = consumedAt,
+            Nutritions = nutritions
         };
     }
 }

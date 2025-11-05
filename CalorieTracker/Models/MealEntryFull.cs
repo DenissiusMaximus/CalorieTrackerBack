@@ -2,8 +2,11 @@
 
 public class MealEntryFull
 {
-    public MealEntry? MealEntry { get; set; }
+    public MealType? MealType { get; set; }
+    
+    public Nutritions Nutritions { get; set; }
     public List<FoodItem>? FoodItems { get; set; }
     public List<Recipe>? Recipes { get; set; }
+    public DateTime? ConsumedAt { get; set; }
     
 }

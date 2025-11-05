@@ -3,13 +3,14 @@ using GraphQL.Types;
 
 namespace CalorieTracker.Graphql.Types;
 
-public class MealEntryInputType : InputObjectGraphType<MealEntry>
+public class MealEntryInputType : InputObjectGraphType
 {
     public MealEntryInputType()
     {
-        Field<StringGraphType>("id");
-        Field<StringGraphType>("userId");
         Field<IntGraphType>("mealTypeId");
+        Field<DecimalGraphType>("weightGrams");
         Field<DateTimeGraphType>("consumedAt");
+        Field<IntGraphType>("recipeId");
+        Field<IntGraphType>("foodItemId");
     }
 }

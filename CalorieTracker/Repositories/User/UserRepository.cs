@@ -45,6 +45,9 @@ public class UserRepository : IUserRepository
     public async Task<User?> ValidateUser(string login, string password)
     {
         var user = await GetByLogin(login);
+        
+        if (user == null)
+            return null;
 
         if (user.Salt == null)
             throw new Exception("Salt is null");

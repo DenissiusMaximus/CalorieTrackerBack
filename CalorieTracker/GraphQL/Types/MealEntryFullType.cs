@@ -7,8 +7,8 @@ public class MealEntryFullType : ObjectGraphType
 {
     public MealEntryFullType()
     {
-        Field<MealEntryType>("mealEntry");
-        Field<ListGraphType<FoodItemType>>("foodItems");
-        Field<ListGraphType<RecipeType>>("recipes");
+        Field<NutritionsType>("nutritions");
+        Field<ListGraphType<MealEntryType>>("mealEntries");
+        
     }
 }
