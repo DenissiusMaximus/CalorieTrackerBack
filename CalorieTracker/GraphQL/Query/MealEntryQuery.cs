@@ -19,7 +19,7 @@ public class MealEntryQuery : ObjectGraphType<object>
 
                 var nutritions = new Nutritions();
                 
-                var mealEntries = await mealEntryFullRepo.GetFullMealEntriesByUserIdAsync(id);
+                var mealEntries = await mealEntryFullRepo.GetByUserIdAsync(id);
                 
                 foreach (var item in mealEntries)
                 {
@@ -45,7 +45,7 @@ public class MealEntryQuery : ObjectGraphType<object>
 
                 var nutritions = new Nutritions();
                 
-                var mealEntries = await mealEntryFullRepo.GetFullMealEntriesByDateAsync(id, date);
+                var mealEntries = await mealEntryFullRepo.GetByDateAsync(id, date);
                 
                 foreach (var item in mealEntries)
                 {

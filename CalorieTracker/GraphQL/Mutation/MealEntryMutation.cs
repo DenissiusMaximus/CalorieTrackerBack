@@ -1,6 +1,4 @@
-﻿using System.Data;
-using CalorieTracker.Graphql.Types;
-using CalorieTracker.GraphQL.Types;
+﻿using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
 using CalorieTracker.Repositories;
 using GraphQL;
@@ -12,6 +10,19 @@ public class MealEntryMutation : ObjectGraphType<Object>
 {
     public MealEntryMutation(IMealEntryFullRepository mealEntryFullRepo, IFoodItemRepository foodItemRepo, IRecipeRepository recipeRepo)
     {
+        Field<BooleanGraphType>("deleteMealEntry")
+            .Arguments(new QueryArguments(
+                new QueryArgument<NonNullGraphType<InterfaceGraphType>> { Name = "id" }
+            ))
+            .ResolveAsync(async context =>
+            {
+                var userId = context.GetUserId();
+                
+                var id = context.GetArgument<int>("id");
+                
+                return await mealEntryFullRepo.DeleteAsync(id, userId);
+            });
+        
         Field<BooleanGraphType>("addMealEntry")
             .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<MealEntryInputType>> { Name = "mealEntryInput" }
