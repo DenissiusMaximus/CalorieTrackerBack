@@ -6,5 +6,6 @@ namespace CalorieTracker.Repositories
     {
         public Task<FoodItemFullResult> CreateAsync(FoodItemFull param);
         public Task<IEnumerable<FoodItemFullResult?>?> GetFoodByNameAsync(string name, int userId);
+        public Task<IEnumerable<FoodItemFullResult?>?> GetAllAsync(int userId);
     }
 }
