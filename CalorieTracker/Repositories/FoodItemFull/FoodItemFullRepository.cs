@@ -71,7 +71,18 @@ namespace CalorieTracker.Repositories
         {
             var foodItemRepo = new FoodItemRepository(_db);
             IEnumerable<FoodItem?> foodItems = await foodItemRepo.GetByNameAsync(name, userId);
+            return await GetFoodAsync(foodItems);
+        }
 
+        public async Task<IEnumerable<FoodItemFullResult?>?> GetAllAsync(int userId)
+        {
+            var foodItemRepo = new FoodItemRepository(_db);
+            IEnumerable<FoodItem?> foodItems = await foodItemRepo.GetAllAsync(userId);
+            return await GetFoodAsync(foodItems);
+        }
+
+        public async Task<IEnumerable<FoodItemFullResult?>?> GetFoodAsync(IEnumerable<FoodItem?> foodItems)
+        {
             if (foodItems == null || !foodItems.Any())
             {
                 return null;
@@ -109,7 +120,6 @@ namespace CalorieTracker.Repositories
 
                 return foodItemList;
             }
-
         }
     }
 }

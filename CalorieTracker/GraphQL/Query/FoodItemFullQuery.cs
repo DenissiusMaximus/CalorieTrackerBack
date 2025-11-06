@@ -21,6 +21,12 @@ namespace CalorieTracker.GraphQL.Query
                    int userId = context.GetUserId();
                    return await foodItemRepository.GetFoodByNameAsync(foodName, userId);
                });
+            Field<ListGraphType<FoodItemFullType>>("searchAllFoodItemFull")
+               .ResolveAsync(async context =>
+               {
+                   int userId = context.GetUserId();
+                   return await foodItemRepository.GetAllAsync(userId);
+               });
         }
     }
 }
