@@ -6,7 +6,7 @@ namespace CalorieTracker.Repositories;
 
 public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepository
 {
-    public async Task<List<MealEntryFull>?> CreateAsync<T>(DateTime? consumedAt, int userId, T mealEntryItem, int mealTypeId, decimal weightGrams) where T : IMealEntryItem
+    public async Task<bool> CreateAsync<T>(DateTime? consumedAt, int userId, T mealEntryItem, int mealTypeId, decimal weightGrams) where T : IMealEntryItem
     {
         consumedAt ??= DateTime.Now;
     
@@ -53,7 +53,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         }
         
     
-        return null;
+        return await GetFullMealEntryAsync(mealEntry.Id) is not null;
     }
 
     public async Task<List<MealEntryFull>?> GetFullMealEntriesByDateAsync(int userId, DateTime date)

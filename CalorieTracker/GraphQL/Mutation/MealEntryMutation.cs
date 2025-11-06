@@ -34,14 +34,14 @@ public class MealEntryMutation : ObjectGraphType<Object>
                     var foodItem = await foodItemRepo.GetByIdAsync(foodItemId.Value);
                     var res = await mealEntryFullRepo.CreateAsync<FoodItem>(consumedAt, userId, foodItem, mealTypeId, weightGrams);
                     
-                    return true;
+                    return res;
                 }
                 else
                 {
                     var recipe = await recipeRepo.GetByIdAsync(recipeId.Value);
                     var res = await mealEntryFullRepo.CreateAsync<Recipe>(consumedAt, userId, recipe, mealTypeId, weightGrams);
 
-                    return true;
+                    return res;
                 }
                 
             });
