@@ -126,7 +126,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
         var recipeEntryRepo = new RecipeEntryRepository(db);
         var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(id);
-        var recipes = new List<Recipe>();
+        var recipes = new List<MealEntryRecipe>();
 
 
         var recipeRepo = new RecipeRepository(db);
@@ -138,7 +138,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                 var res = await recipeRepo.GetByIdAsync(recipeEntry.RecipeId);
 
                 if (res is not null)
-                    recipes.Add(res);
+                    recipes.Add(await new MealEntryRecipe().CreateModel(db, res, recipeEntry.Id));
             }
         }
 
@@ -147,7 +147,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
         var foodItemRepo = new FoodItemRepository(db);
 
-        var foodItems = new List<FoodItem>();
+        var foodItems = new List<MealEntryFoodItem>();
         
         List<FoodItem> allFoodItems = new();
 
@@ -159,7 +159,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
                 if (res is not null)
                 {
-                    foodItems.Add(res);
+                    foodItems.Add(await new MealEntryFoodItem().CreateModel(db, res, foodEntry.Id));
                     allFoodItems.Add(res);
                 }
             }
@@ -172,7 +172,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
         foreach (var item in recipes)
         {
-            var ingridients = await recipeRepo.GetIngridientsAsync(item.Id);
+            var ingridients = await recipeRepo.GetIngridientsAsync(item.Recipe.Id);
 
             if (ingridients.Any())
             {

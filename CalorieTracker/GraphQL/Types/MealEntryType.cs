@@ -10,8 +10,8 @@ public class MealEntryType : ObjectGraphType<MealEntryFull>
     {
         Field<MealTypeType>("mealType", resolve: ctx => ctx.Source.MealType);
         Field<NutritionsType>("nutritions", resolve: ctx => ctx.Source.Nutritions);
-        Field<ListGraphType<RecipeType>>("recipes", resolve: ctx => ctx.Source.Recipes);
-        Field<ListGraphType<FoodItemType>>("foodItems", resolve: ctx => ctx.Source.FoodItems);
+        Field<ListGraphType<MealEntryRecipeType>>("recipes");
+        Field<ListGraphType<MealEntryFoodItemType>>("foodItems");
         Field(x => x.ConsumedAt);
     }
 }
