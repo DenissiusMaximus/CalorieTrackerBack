@@ -42,5 +42,19 @@ namespace CalorieTracker.Repositories
 
             return foodEntry;
         }
+        
+        public async Task<bool> DeleteAsync(int foodEntryId)
+        {
+            var sql = @"DELETE FROM Food_Entry WHERE id = @id";
+
+            if (_db.State != ConnectionState.Open)
+            {
+                _db.Open();
+            }
+            
+            //TODO перевіряти чи належить юзеру
+        
+            return await _db.ExecuteAsync(sql, new { id = foodEntryId }) > 0;
+        }
     }
 }

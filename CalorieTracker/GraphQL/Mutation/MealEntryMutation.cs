@@ -8,7 +8,7 @@ namespace CalorieTracker.Graphql;
 
 public class MealEntryMutation : ObjectGraphType<Object>
 {
-    public MealEntryMutation(IMealEntryFullRepository mealEntryFullRepo, IFoodItemRepository foodItemRepo, IRecipeRepository recipeRepo)
+    public MealEntryMutation(IMealEntryFullRepository mealEntryFullRepo, IFoodItemRepository foodItemRepo, IRecipeRepository recipeRepo, IRecipeEntryRepository recipeEntryRepo, IFoodEntryRepository foodEntryRepo)
     {
         Field<BooleanGraphType>("deleteMealEntry")
             .Arguments(new QueryArguments(
@@ -21,6 +21,32 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 var id = context.GetArgument<int>("id");
                 
                 return await mealEntryFullRepo.DeleteAsync(id, userId);
+            });
+        
+        Field<BooleanGraphType>("deleteRecipeEntry")
+            .Arguments(new QueryArguments(
+                new QueryArgument<NonNullGraphType<IntGraphType>> { Name = "id" }
+            ))
+            .ResolveAsync(async context =>
+            {
+                var userId = context.GetUserId();
+                
+                var id = context.GetArgument<int>("id");
+
+                return await recipeEntryRepo.DeleteAsync(id);
+            });
+        
+        Field<BooleanGraphType>("deleteFoodEntry")
+            .Arguments(new QueryArguments(
+                new QueryArgument<NonNullGraphType<IntGraphType>> { Name = "id" }
+            ))
+            .ResolveAsync(async context =>
+            {
+                var userId = context.GetUserId();
+                
+                var id = context.GetArgument<int>("id");
+
+                return await foodEntryRepo.DeleteAsync(id);
             });
         
         Field<BooleanGraphType>("addMealEntry")

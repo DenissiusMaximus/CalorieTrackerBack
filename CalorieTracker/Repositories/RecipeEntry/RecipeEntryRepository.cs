@@ -56,4 +56,18 @@ public class RecipeEntryRepository : IRecipeEntryRepository
         return await _db.QueryAsync<RecipeEntry>(sql, new { recipeId });
     }
     
+    public async Task<bool> DeleteAsync(int recipeEntryId)
+    {
+        var sql = @"DELETE FROM Recipe_Entry WHERE id = @id";
+
+        if (_db.State != ConnectionState.Open)
+        {
+            _db.Open();
+        }
+        //TODO перевіряти чи належить юзеру
+
+        
+        return await _db.ExecuteAsync(sql, new { id = recipeEntryId }) > 0;
+    }
+    
 }
