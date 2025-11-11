@@ -19,7 +19,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         return await mealEntryRepo.DeleteAsync(id);
     }
     
-    public async Task<bool> CreateAsync<T>(DateTime? consumedAt, int userId, T mealEntryItem, int mealTypeId, decimal weightGrams) where T : IMealEntryItem
+    public async Task<bool> CreateAsync<T>(DateTime? consumedAt, int userId, T mealEntryItem, int? mealTypeId, decimal weightGrams) where T : IMealEntryItem
     {
         consumedAt ??= DateTime.Now;
     
@@ -45,6 +45,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
             var foodEntryRepo = new FoodEntryRepository(db);
             
             var newFoodEntry = new FoodEntry {
+                UserId = userId,
                 FoodItemId = mealEntryItem.Id, 
                 MealEntryId = mealEntry.Id, 
                 WeightGrams = weightGrams };   
@@ -57,6 +58,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
             
             var newRecipe = new RecipeEntry
             {
+                UserId = userId,
                 RecipeId = mealEntryItem.Id,
                 MealEntryId = mealEntry.Id,
                 WeightGrams = weightGrams
@@ -66,7 +68,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         }
         
     
-        return await GetByIdAsync(mealEntry.Id) is not null;
+        return await GetByIdAsync(mealEntry.Id, userId) is not null;
     }
 
     public async Task<List<MealEntryFull>?> GetByDateAsync(int userId, DateTime date)
@@ -80,7 +82,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
         foreach (var mealEntry in mealEntries)
         {
-            var mealEntryFull = await GetByIdAsync(mealEntry.Id);
+            var mealEntryFull = await GetByIdAsync(mealEntry.Id, userId);
 
             if (mealEntryFull is not null)
                 mealEntryFullList.Add(mealEntryFull);
@@ -101,7 +103,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
         foreach (var mealEntry in mealEntries)
         {
-            var mealEntryFull = await GetByIdAsync(mealEntry.Id);
+            var mealEntryFull = await GetByIdAsync(mealEntry.Id, userId);
 
             if (mealEntryFull is not null)
                 mealEntryFullList.Add(mealEntryFull);
@@ -110,7 +112,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         return mealEntryFullList;
     }
 
-    public async Task<MealEntryFull?> GetByIdAsync(int id)
+    public async Task<MealEntryFull?> GetByIdAsync(int id, int userId)
     {
         var mealEntryRepo = new MealEntryRepository(db);
         var mealEntry = await mealEntryRepo.GetByIdAsync(id);
@@ -122,10 +124,11 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         MealType? mealType = null;
         
         if (mealEntry is not null)
-            mealType = await mealTypeRepo.GetByIdAsync(mealEntry.MealTypeId);
+            if(mealEntry.MealTypeId is not null)
+                mealType = await mealTypeRepo.GetByIdAsync(mealEntry.MealTypeId.Value);
 
         var recipeEntryRepo = new RecipeEntryRepository(db);
-        var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(id);
+        var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(id, userId);
         var recipes = new List<MealEntryRecipe>();
 
 
@@ -143,7 +146,7 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         }
 
         var foodEntryRepo = new FoodEntryRepository(db);
-        var foodEntries = await foodEntryRepo.GetByMealEntryIdAsync(id);
+        var foodEntries = await foodEntryRepo.GetByMealEntryIdAsync(id, userId);
 
         var foodItemRepo = new FoodItemRepository(db);
 

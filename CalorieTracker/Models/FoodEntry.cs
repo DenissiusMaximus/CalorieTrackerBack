@@ -6,6 +6,7 @@ namespace CalorieTracker.Models;
 public partial class FoodEntry
 {
     public int Id { get; set; }
+    public int UserId { get; set; }
 
     public int FoodItemId { get; set; }
 

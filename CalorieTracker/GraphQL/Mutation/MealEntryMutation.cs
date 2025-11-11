@@ -33,7 +33,7 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 
                 var id = context.GetArgument<int>("id");
 
-                return await recipeEntryRepo.DeleteAsync(id);
+                return await recipeEntryRepo.DeleteAsync(id, userId);
             });
         
         Field<BooleanGraphType>("deleteFoodEntry")
@@ -46,7 +46,7 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 
                 var id = context.GetArgument<int>("id");
 
-                return await foodEntryRepo.DeleteAsync(id);
+                return await foodEntryRepo.DeleteAsync(id, userId);
             });
         
         Field<BooleanGraphType>("addMealEntry")

@@ -14,24 +14,25 @@ namespace CalorieTracker.Repositories
         }
 
 
-        public async Task<IEnumerable<FoodEntry>?> GetByMealEntryIdAsync(int mealEntryId)
+        public async Task<IEnumerable<FoodEntry>?> GetByMealEntryIdAsync(int mealEntryId, int userId)
         {
-            var sql = @"SELECT id, food_item_id AS FoodItemId, meal_entry_id AS MealEntryId 
-                FROM Food_Entry WHERE meal_entry_id = @mealEntryId";
+            var sql = @"SELECT id, food_item_id AS FoodItemId, meal_entry_id AS MealEntryId, user_id AS UserId 
+                FROM Food_Entry WHERE meal_entry_id = @mealEntryId AND user_id = @userId";
 
-            return await _db.QueryAsync<FoodEntry>(sql, new { mealEntryId });
+            return await _db.QueryAsync<FoodEntry>(sql, new { mealEntryId, userId });
         }
 
 
         public async Task<FoodEntry> CreateAsync(FoodEntry foodEntry)
         {
             var sql = @"
-                    INSERT INTO Food_Entry (food_item_id, meal_entry_id, weight_grams)
+                    INSERT INTO Food_Entry (food_item_id, meal_entry_id, weight_grams, user_id )
                     OUTPUT INSERTED.id
-                    VALUES (@foodItemId, @mealEntryId, @weightGrams)";
+                    VALUES (@foodItemId, @mealEntryId, @weightGrams, @userId)";
 
             var id = await _db.ExecuteScalarAsync<int>(sql, new
             {
+                userId = foodEntry.UserId,
                 foodItemId = foodEntry.FoodItemId,
                 mealEntryId = foodEntry.MealEntryId,
                 weightGrams = foodEntry.WeightGrams
@@ -43,9 +44,9 @@ namespace CalorieTracker.Repositories
             return foodEntry;
         }
         
-        public async Task<bool> DeleteAsync(int foodEntryId)
+        public async Task<bool> DeleteAsync(int foodEntryId, int userId)
         {
-            var sql = @"DELETE FROM Food_Entry WHERE id = @id";
+            var sql = @"DELETE FROM Food_Entry WHERE id = @id AND user_id = @userId";
 
             if (_db.State != ConnectionState.Open)
             {

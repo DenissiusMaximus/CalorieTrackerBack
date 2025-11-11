@@ -7,7 +7,7 @@ public interface IMealEntryRepository
     Task<MealEntry?> GetByIdAsync(int id);
     Task<IEnumerable<MealEntry>> GetByUserIdAsync(int userId);
     Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt);
-    Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt, int mealTypeId);
+    Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt, int? mealTypeId);
     Task<bool> DeleteAsync(int id);
     Task<MealEntry?> CreateAsync(MealEntry mealEntry);
     Task<MealEntry> UpdateAsync(MealEntry mealEntry);

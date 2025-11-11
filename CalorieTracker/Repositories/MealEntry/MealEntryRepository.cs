@@ -42,7 +42,7 @@ public class MealEntryRepository : IMealEntryRepository
         return await _db.QueryAsync<MealEntry>(sql, new { consumedAt, userId });
     }
     
-    public async Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt, int mealTypeId)
+    public async Task<IEnumerable<MealEntry>> GetByConsumedAtAsync(int userId, DateTime consumedAt, int? mealTypeId)
     {
         var sql =
             @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
