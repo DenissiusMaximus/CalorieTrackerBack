@@ -1,6 +1,7 @@
-﻿using System.Data;
-using CalorieTracker.Models;
+﻿using CalorieTracker.Models;
 using CalorieTracker.Repositories.Nutrition;
+using System;
+using System.Data;
 
 namespace CalorieTracker.Repositories;
 
@@ -186,15 +187,38 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                 }
             }
         }
-        
+
         foreach (var item in allFoodItems)
         {
+
             var calorie = await calorieRepo.GetByFoodItemIdAsync(item.Id);
             var nutrient = await nutrientRepo.GetByFoodItemIdAsync(item.Id);
-            nutritions.CalorieAmount += calorie?.CalorieAmount ?? 0;
-            nutritions.Carbohydrates += nutrient?.Carbohydrates ?? 0;
-            nutritions.Fat += nutrient?.Fat ?? 0;
-            nutritions.Protein += nutrient?.Protein ?? 0;
+            var random = new Random();
+            if (calorie == null && nutrient != null)
+            {
+                calorie = new Calorie()
+                {
+                    Id = random.Next(),
+                    CalorieAmount = Utility.NutritionParser
+                        .GetCalorieAmount(nutrient.Fat, nutrient.Protein, nutrient.Carbohydrates),
+                    FoodItemId = item.Id,
+                };
+            }
+            else if (nutrient == null && calorie != null)
+            {
+                nutrient = Utility.NutritionParser
+                        .GetNutrientAmount(calorie.CalorieAmount);
+                nutrient.FoodItemId = item.Id;
+                nutrient.Id = random.Next();
+            }
+            if(calorie==null || nutrient == null)
+            {
+                return null;
+            }
+            nutritions.CalorieAmount = calorie.CalorieAmount;
+            nutritions.Carbohydrates = nutrient.Carbohydrates;
+            nutritions.Fat = nutrient.Fat;
+            nutritions.Protein = nutrient.Protein;
         }
 
         return new MealEntryFull
