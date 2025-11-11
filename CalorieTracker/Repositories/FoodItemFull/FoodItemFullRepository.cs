@@ -105,6 +105,26 @@ namespace CalorieTracker.Repositories
                         var calorie = await calorieRepo.GetByFoodItemIdAsync(foodItem.Id);
                         var nutrient = await nutrientRepo.GetByFoodItemIdAsync(foodItem.Id);
 
+                        var random = new Random();
+
+                        if (calorie == null && nutrient != null)
+                        {
+                            calorie = new Calorie()
+                            {
+                                Id = random.Next(),
+                                CalorieAmount = Utility.NutritionParser
+                                    .GetCalorieAmount(nutrient.Fat, nutrient.Protein, nutrient.Carbohydrates),
+                                FoodItemId = foodItem.Id,
+                            };
+                        }
+                        else if (nutrient == null && calorie != null)
+                        {
+                            nutrient = Utility.NutritionParser
+                                    .GetNutrientAmount(calorie.CalorieAmount);
+                            nutrient.FoodItemId = foodItem.Id;
+                            nutrient.Id = random.Next();
+
+                        }
                         foodItemList.Add(new FoodItemFullResult()
                         {
                             Calorie = calorie,
