@@ -121,7 +121,7 @@ public class MealEntryFullRepository(
         return mealEntryFullList;
     }
     
-    public async Task<MealEntryFoodItem> CreateModel(FoodItem foodItem, int recipeEntryId)
+    public async Task<MealEntryFoodItem> CreateModel(FoodItem foodItem, FoodEntry foodEntry)
     {
         Nutritions calculatedNutritions = new();
 
@@ -137,13 +137,14 @@ public class MealEntryFullRepository(
         {
             FoodItem = foodItem,
             Nutritions = calculatedNutritions,
-            FoodEntryId = recipeEntryId
+            FoodEntryId = foodEntry.Id,
+            WeightGrams = foodEntry.WeightGrams
         };
             
         return newMealEntryFoodItem;
     }
 
-    public async Task<MealEntryRecipe> CreateModel(Recipe recipe, int recipeEntryId)
+    public async Task<MealEntryRecipe> CreateModel(Recipe recipe, RecipeEntry recipeEntry)
     {
         List<FoodItem> allFoodItems = new(5);
 
@@ -176,7 +177,8 @@ public class MealEntryFullRepository(
         {
             Recipe = recipe,
             Nutritions = calculatedNutritions,
-            RecipeEntryId = recipeEntryId
+            RecipeEntryId = recipeEntry.Id,
+            WeightGrams = recipeEntry.WeightGrams
         };
 
         return newMealEntryRecipe;
@@ -204,7 +206,7 @@ public class MealEntryFullRepository(
                 var res = await recipeRepo.GetByIdAsync(recipeEntry.RecipeId);
 
                 if (res is not null)
-                    recipes.Add(await CreateModel(res, recipeEntry.Id));
+                    recipes.Add(await CreateModel(res, recipeEntry));
             }
         }
 
@@ -222,7 +224,7 @@ public class MealEntryFullRepository(
 
                 if (res is not null)
                 {
-                    foodItems.Add(await CreateModel(res, foodEntry.Id));
+                    foodItems.Add(await CreateModel(res, foodEntry));
                     allFoodItems.Add(res);
                 }
             }
@@ -272,7 +274,7 @@ public class MealEntryFullRepository(
             }
             if(calorie==null || nutrient == null)
             {
-                return null;
+                break;
             }
             nutritions.CalorieAmount = calorie.CalorieAmount;
             nutritions.Carbohydrates = nutrient.Carbohydrates;
