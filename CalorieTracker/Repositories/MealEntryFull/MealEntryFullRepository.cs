@@ -197,6 +197,12 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
             var calorie = await calorieRepo.GetByFoodItemIdAsync(item.Id);
             var nutrient = await nutrientRepo.GetByFoodItemIdAsync(item.Id);
             var random = new Random();
+
+            if (calorie == null && nutrient == null)
+            {
+                return null;
+            }
+
             if (calorie == null && nutrient != null)
             {
                 calorie = new Calorie()
@@ -213,10 +219,6 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                         .GetNutrientAmount(calorie.CalorieAmount);
                 nutrient.FoodItemId = item.Id;
                 nutrient.Id = random.Next();
-            }
-            if(calorie==null || nutrient == null)
-            {
-                return null;
             }
             nutritions.CalorieAmount = calorie.CalorieAmount;
             nutritions.Carbohydrates = nutrient.Carbohydrates;

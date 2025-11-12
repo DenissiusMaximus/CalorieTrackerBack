@@ -34,10 +34,19 @@ public class MealEntryRecipe
         {
             var calorie = await calorieRepo.GetByFoodItemIdAsync(item.Id);
             var nutrient = await nutrientRepo.GetByFoodItemIdAsync(item.Id);
-            calculatedNutritions.CalorieAmount += calorie?.CalorieAmount ?? 0;
-            calculatedNutritions.Carbohydrates += nutrient?.Carbohydrates ?? 0;
-            calculatedNutritions.Fat += nutrient?.Fat ?? 0;
-            calculatedNutritions.Protein += nutrient?.Protein ?? 0;
+
+            Nutrient nutr = new();
+            if (nutrient?.Carbohydrates == null && calorie != null)
+            {
+                nutr = Utility.NutritionParser
+                            .GetNutrientAmount(calorie.CalorieAmount);
+            }
+            calculatedNutritions.CalorieAmount = calorie?.CalorieAmount ?? Utility.NutritionParser
+                .GetCalorieAmount(calculatedNutritions.Fat, calculatedNutritions.Fat, calculatedNutritions.Carbohydrates);
+
+            calculatedNutritions.Carbohydrates = nutrient?.Carbohydrates ?? nutr.Carbohydrates;
+            calculatedNutritions.Fat = nutrient?.Fat ?? nutr.Fat;
+            calculatedNutritions.Protein = nutrient?.Protein ?? nutr.Protein;
         }
         
         
