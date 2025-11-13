@@ -255,6 +255,12 @@ public class MealEntryFullRepository(
             var calorie = await calorieRepo.GetByFoodItemIdAsync(item.Id);
             var nutrient = await nutrientRepo.GetByFoodItemIdAsync(item.Id);
             var random = new Random();
+
+            if (calorie == null && nutrient == null)
+            {
+                return null;
+            }
+
             if (calorie == null && nutrient != null)
             {
                 calorie = new Calorie()
