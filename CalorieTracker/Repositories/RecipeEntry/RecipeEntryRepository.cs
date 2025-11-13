@@ -37,7 +37,7 @@ public class RecipeEntryRepository : IRecipeEntryRepository
 
     public async Task<IEnumerable<RecipeEntry>?> GetByMealEntryIdAsync(int mealEntryId, int userId)
     {
-        var sql = @"SELECT id, recipe_id AS RecipeId, meal_entry_id AS MealEntryId, user_id AS UserId 
+        var sql = @"SELECT id, recipe_id AS RecipeId, meal_entry_id AS MealEntryId, user_id AS UserId, weight_grams AS WeightGrams
             FROM Recipe_Entry WHERE meal_entry_id = @mealEntryId AND user_id = @userId";
 
         var res = await _db.QueryAsync<RecipeEntry>(sql, new { mealEntryId, userId });

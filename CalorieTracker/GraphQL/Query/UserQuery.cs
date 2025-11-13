@@ -27,14 +27,15 @@ public partial class UserQuery : ObjectGraphType<Object>
             .ResolveAsync(async context =>
             {
                 var id = context.GetUserId();
-
+    
                 var user = await userRepo.GetById(id);
-                var calorieLimits = await calorieLimitRepo.GetByUserId(id);
+                var calorieLimit = await calorieLimitRepo.GetByUserId(id);
+                var last = calorieLimit.Count > 0 ? calorieLimit[^1] : null;
                 
                 return new
                 {
-                    user,
-                    calorieLimits
+                    User = user,
+                    LastCalorieLimit = last
                 };
             });
     }

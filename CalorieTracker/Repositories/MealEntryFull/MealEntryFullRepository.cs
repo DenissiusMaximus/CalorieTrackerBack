@@ -5,12 +5,19 @@ using System.Data;
 
 namespace CalorieTracker.Repositories;
 
-public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepository
+public class MealEntryFullRepository(
+    IMealEntryRepository mealEntryRepo,
+    IFoodEntryRepository foodEntryRepo,
+    IRecipeEntryRepository recipeEntryRepo,
+    IMealTypeRepository mealTypeRepo,
+    IRecipeRepository recipeRepo,
+    IFoodItemRepository foodItemRepo,
+    INutritionRepository<Calorie> calorieRepo,
+    INutritionRepository<Nutrient> nutrientRepo)
+    : IMealEntryFullRepository
 {
     public async Task<bool> DeleteAsync(int mealEntryId, int userId)
     {
-        var mealEntryRepo = new MealEntryRepository(db);
-        
         var mealEntry = await mealEntryRepo.GetByIdAsync(mealEntryId);
         var id = mealEntry?.Id ?? 0;
         
@@ -19,15 +26,13 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
         
         return await mealEntryRepo.DeleteAsync(id);
     }
-    
-    public async Task<bool> CreateAsync<T>(DateTime? consumedAt, int userId, T mealEntryItem, int? mealTypeId, decimal weightGrams) where T : IMealEntryItem
+
+    private async Task<MealEntry> GetMealEntry(DateTime? consumedAt, int userId, int? mealTypeId)
     {
         consumedAt ??= DateTime.Now;
-    
-        var mealEntryRepo = new MealEntryRepository(db);
-
-        MealEntry? mealEntry = await mealEntryRepo.GetByConsumedAtAsync(userId, consumedAt.Value,  mealTypeId)
-            .ContinueWith(t => t.Result.FirstOrDefault());
+        
+        var mealEntries = await mealEntryRepo.GetByConsumedAtAsync(userId, consumedAt.Value, mealTypeId);
+        var mealEntry = mealEntries.FirstOrDefault();
 
         if (mealEntry is null)
         {
@@ -40,43 +45,47 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
             mealEntry = await mealEntryRepo.CreateAsync(newMealEntry)
                         ?? throw new Exception("Failed to create MealEntry");
         }
-
-        if (typeof(T) == typeof(FoodItem))
-        {
-            var foodEntryRepo = new FoodEntryRepository(db);
-            
-            var newFoodEntry = new FoodEntry {
-                UserId = userId,
-                FoodItemId = mealEntryItem.Id, 
-                MealEntryId = mealEntry.Id, 
-                WeightGrams = weightGrams };   
-            
-            await foodEntryRepo.CreateAsync(newFoodEntry);
-        }
-        else if (typeof(T) == typeof(Recipe))
-        {
-            var recipeEntryRepo = new RecipeEntryRepository(db);
-            
-            var newRecipe = new RecipeEntry
-            {
-                UserId = userId,
-                RecipeId = mealEntryItem.Id,
-                MealEntryId = mealEntry.Id,
-                WeightGrams = weightGrams
-            };
-            
-            await recipeEntryRepo.CreateAsync(newRecipe);
-        }
         
+        return mealEntry;
+    }
     
-        return await GetByIdAsync(mealEntry.Id, userId) is not null;
+    public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, FoodItem mealEntryItem, int? mealTypeId, decimal weightGrams)
+    {
+        var mealEntry = await GetMealEntry(consumedAt, userId, mealTypeId);
+        
+        var newFoodEntry = new FoodEntry {
+            UserId = userId,
+            FoodItemId = mealEntryItem.Id, 
+            MealEntryId = mealEntry.Id, 
+            WeightGrams = weightGrams };   
+        
+        var res = await foodEntryRepo.CreateAsync(newFoodEntry);
+    
+        return res is not null;
+    }
+    
+    public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, Recipe mealEntryItem, int? mealTypeId, decimal weightGrams)
+    {
+        var mealEntry = await GetMealEntry(consumedAt, userId, mealTypeId);
+        
+       
+        var newRecipe = new RecipeEntry
+        {
+            UserId = userId,
+            RecipeId = mealEntryItem.Id,
+            MealEntryId = mealEntry.Id,
+            WeightGrams = weightGrams
+        };
+        
+        var res = await recipeEntryRepo.CreateAsync(newRecipe);
+        
+        return res is not null;
     }
 
     public async Task<List<MealEntryFull>?> GetByDateAsync(int userId, DateTime date)
     {
         date = date.Date;
 
-        var mealEntryRepo = new MealEntryRepository(db);
         var mealEntries = await mealEntryRepo.GetByConsumedAtAsync(userId, date);
 
         var mealEntryFullList = new List<MealEntryFull>();
@@ -94,7 +103,6 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
     public async Task<List<MealEntryFull>?> GetByUserIdAsync(int userId)
     {
-        var mealEntryRepo = new MealEntryRepository(db);
         var mealEntries = await mealEntryRepo.GetByUserIdAsync(userId);
 
         if (mealEntries is null)
@@ -112,15 +120,75 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
         return mealEntryFullList;
     }
+    
+    public async Task<MealEntryFoodItem> CreateModel(FoodItem foodItem, FoodEntry foodEntry)
+    {
+        Nutritions calculatedNutritions = new();
+
+        var calorie = await calorieRepo.GetByFoodItemIdAsync(foodItem.Id);
+        calculatedNutritions.CalorieAmount = calorie?.CalorieAmount ?? 0;
+        
+        var nutrient = await nutrientRepo.GetByFoodItemIdAsync(foodItem.Id);
+        calculatedNutritions.Carbohydrates = nutrient?.Carbohydrates ?? 0;
+        calculatedNutritions.Fat = nutrient?.Fat ?? 0;
+        calculatedNutritions.Protein = nutrient?.Protein ?? 0;
+
+        MealEntryFoodItem newMealEntryFoodItem = new MealEntryFoodItem
+        {
+            FoodItem = foodItem,
+            Nutritions = calculatedNutritions,
+            FoodEntryId = foodEntry.Id,
+            WeightGrams = foodEntry.WeightGrams
+        };
+            
+        return newMealEntryFoodItem;
+    }
+
+    public async Task<MealEntryRecipe> CreateModel(Recipe recipe, RecipeEntry recipeEntry)
+    {
+        List<FoodItem> allFoodItems = new(5);
+
+        var ingridients = await recipeRepo.GetIngridientsAsync(recipe.Id);
+        if (ingridients.Any())
+        {
+            foreach (var ingridient in ingridients)
+            {
+                var foodItem = await foodItemRepo.GetByIdAsync(ingridient.FoodItemId);
+                if (foodItem is not null)
+                {
+                    allFoodItems.Add(foodItem);
+                }
+            }
+        }
+
+        Nutritions calculatedNutritions = new();
+
+        foreach (var item in allFoodItems)
+        {
+            var calorie = await calorieRepo.GetByFoodItemIdAsync(item.Id);
+            var nutrient = await nutrientRepo.GetByFoodItemIdAsync(item.Id);
+            calculatedNutritions.CalorieAmount += calorie?.CalorieAmount ?? 0;
+            calculatedNutritions.Carbohydrates += nutrient?.Carbohydrates ?? 0;
+            calculatedNutritions.Fat += nutrient?.Fat ?? 0;
+            calculatedNutritions.Protein += nutrient?.Protein ?? 0;
+        }
+
+        MealEntryRecipe newMealEntryRecipe = new MealEntryRecipe
+        {
+            Recipe = recipe,
+            Nutritions = calculatedNutritions,
+            RecipeEntryId = recipeEntry.Id,
+            WeightGrams = recipeEntry.WeightGrams
+        };
+
+        return newMealEntryRecipe;
+    }
 
     public async Task<MealEntryFull?> GetByIdAsync(int id, int userId)
     {
-        var mealEntryRepo = new MealEntryRepository(db);
         var mealEntry = await mealEntryRepo.GetByIdAsync(id);
 
         var consumedAt = mealEntry?.ConsumedAt;
-        
-        var mealTypeRepo = new MealTypeRepository(db);
         
         MealType? mealType = null;
         
@@ -128,12 +196,8 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
             if(mealEntry.MealTypeId is not null)
                 mealType = await mealTypeRepo.GetByIdAsync(mealEntry.MealTypeId.Value);
 
-        var recipeEntryRepo = new RecipeEntryRepository(db);
         var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(id, userId);
         var recipes = new List<MealEntryRecipe>();
-
-
-        var recipeRepo = new RecipeRepository(db);
         
         if (recipeEntries is not null)
         {
@@ -142,14 +206,11 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                 var res = await recipeRepo.GetByIdAsync(recipeEntry.RecipeId);
 
                 if (res is not null)
-                    recipes.Add(await new MealEntryRecipe().CreateModel(db, res, recipeEntry.Id));
+                    recipes.Add(await CreateModel(res, recipeEntry));
             }
         }
 
-        var foodEntryRepo = new FoodEntryRepository(db);
         var foodEntries = await foodEntryRepo.GetByMealEntryIdAsync(id, userId);
-
-        var foodItemRepo = new FoodItemRepository(db);
 
         var foodItems = new List<MealEntryFoodItem>();
         
@@ -163,15 +224,12 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
 
                 if (res is not null)
                 {
-                    foodItems.Add(await new MealEntryFoodItem().CreateModel(db, res, foodEntry.Id));
+                    foodItems.Add(await CreateModel(res, foodEntry));
                     allFoodItems.Add(res);
                 }
             }
         }
 
-        var calorieRepo = new CalorieRepository(db);
-        var nutrientRepo = new NutrientRepository(db);
-        
         var nutritions = new Nutritions();
 
         foreach (var item in recipes)
@@ -219,6 +277,10 @@ public class MealEntryFullRepository(IDbConnection db) : IMealEntryFullRepositor
                         .GetNutrientAmount(calorie.CalorieAmount);
                 nutrient.FoodItemId = item.Id;
                 nutrient.Id = random.Next();
+            }
+            if(calorie==null || nutrient == null)
+            {
+                break;
             }
             nutritions.CalorieAmount = calorie.CalorieAmount;
             nutritions.Carbohydrates = nutrient.Carbohydrates;
