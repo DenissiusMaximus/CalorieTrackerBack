@@ -16,7 +16,7 @@ namespace CalorieTracker.Repositories
 
         public async Task<IEnumerable<FoodEntry>?> GetByMealEntryIdAsync(int mealEntryId, int userId)
         {
-            var sql = @"SELECT id, food_item_id AS FoodItemId, meal_entry_id AS MealEntryId, user_id AS UserId 
+            var sql = @"SELECT id, food_item_id AS FoodItemId, meal_entry_id AS MealEntryId, user_id AS UserId, weight_grams AS WeightGrams
                 FROM Food_Entry WHERE meal_entry_id = @mealEntryId AND user_id = @userId";
 
             return await _db.QueryAsync<FoodEntry>(sql, new { mealEntryId, userId });

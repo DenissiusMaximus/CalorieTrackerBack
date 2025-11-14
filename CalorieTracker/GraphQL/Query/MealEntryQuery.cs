@@ -18,9 +18,9 @@ public class MealEntryQuery : ObjectGraphType<object>
                 var id = context.GetUserId();
 
                 var nutritions = new Nutritions();
-                
+
                 var mealEntries = await mealEntryFullRepo.GetByUserIdAsync(id);
-                
+
                 foreach (var item in mealEntries)
                 {
                     Nutrient nutrient = new();
@@ -31,7 +31,7 @@ public class MealEntryQuery : ObjectGraphType<object>
                     }
                     nutritions.CalorieAmount += item?.Nutritions.CalorieAmount ??
                         Utility.NutritionParser.GetCalorieAmount(nutritions.Fat, nutritions.Protein, nutritions.Carbohydrates);
-                    
+
                     nutritions.Carbohydrates += item?.Nutritions.Carbohydrates ?? nutrient.Carbohydrates;
                     nutritions.Fat += item?.Nutritions.Fat ?? nutrient.Fat;
                     nutritions.Protein += item?.Nutritions.Protein ?? nutrient.Protein;
@@ -52,9 +52,9 @@ public class MealEntryQuery : ObjectGraphType<object>
                 var date = context.GetArgument<DateTime>("date");
 
                 var nutritions = new Nutritions();
-                
-                var mealEntries = await mealEntryFullRepo.GetByDateAsync(id, date);
 
+                var mealEntries = await mealEntryFullRepo.GetByDateAsync(id, date);
+                
                 if(mealEntries is not null)
                     foreach (var item in mealEntries)
                     {
