@@ -77,7 +77,17 @@ public class MealEntryFullRepository: IMealEntryFullRepository
     {
         date = date.Date;
 
-        var mealEntries = await _mealEntryRepo.GetByConsumedAtAsync(userId, date);
+        IEnumerable<MealEntry> mealEntries;
+
+        try
+        {
+            mealEntries = await _mealEntryRepo.GetByConsumedAtAsync(userId, date);
+        }
+        catch
+        {
+            return new List<MealEntryFull>();
+        }
+
 
         var mealEntryFullList = new List<MealEntryFull>();
 

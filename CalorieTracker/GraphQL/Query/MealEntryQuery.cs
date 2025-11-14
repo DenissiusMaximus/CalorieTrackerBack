@@ -55,21 +55,22 @@ public class MealEntryQuery : ObjectGraphType<object>
                 
                 var mealEntries = await mealEntryFullRepo.GetByDateAsync(id, date);
 
-                foreach (var item in mealEntries)
-                {
-                    Nutrient nutrient = new();
-                    if (item?.Nutritions.Carbohydrates == null)
+                if(mealEntries is not null)
+                    foreach (var item in mealEntries)
                     {
-                        nutrient = Utility.NutritionParser
-                                    .GetNutrientAmount(nutritions.CalorieAmount);
-                    }
-                    nutritions.CalorieAmount += item?.Nutritions.CalorieAmount ??
-                        Utility.NutritionParser.GetCalorieAmount(nutritions.Fat, nutritions.Protein, nutritions.Carbohydrates);
+                        Nutrient nutrient = new();
+                        if (item?.Nutritions.Carbohydrates == null)
+                        {
+                            nutrient = Utility.NutritionParser
+                                        .GetNutrientAmount(nutritions.CalorieAmount);
+                        }
+                        nutritions.CalorieAmount += item?.Nutritions.CalorieAmount ??
+                            Utility.NutritionParser.GetCalorieAmount(nutritions.Fat, nutritions.Protein, nutritions.Carbohydrates);
 
-                    nutritions.Carbohydrates += item?.Nutritions.Carbohydrates ?? nutrient.Carbohydrates;
-                    nutritions.Fat += item?.Nutritions.Fat ?? nutrient.Fat;
-                    nutritions.Protein += item?.Nutritions.Protein ?? nutrient.Protein;
-                }
+                        nutritions.Carbohydrates += item?.Nutritions.Carbohydrates ?? nutrient.Carbohydrates;
+                        nutritions.Fat += item?.Nutritions.Fat ?? nutrient.Fat;
+                        nutritions.Protein += item?.Nutritions.Protein ?? nutrient.Protein;
+                    }
 
                 return new
                 {
