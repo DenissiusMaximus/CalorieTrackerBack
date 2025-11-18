@@ -21,7 +21,7 @@ public class CalorieLimitMutation : ObjectGraphType<object>
 
                 var limit = context.GetArgument<decimal>("limit");
 
-                return repo.CreateCalorieLimit(id, limit);
+                return await repo.CreateCalorieLimit(id, limit);
             });
         
         Field<CalorieLimitType>("delete")

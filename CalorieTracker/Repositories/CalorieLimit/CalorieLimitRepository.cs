@@ -27,16 +27,16 @@ public class CalorieLimitRepository : ICalorieLimitRepository
     {
         var sql = "SELECT id, calorie, created_at AS CreatedAt FROM Calorie_Limit WHERE id = @id";
 
-        var result = await _db.QuerySingleOrDefaultAsync<CalorieLimit>(sql, new { id });
+        var result = await _db.QueryFirstOrDefaultAsync<CalorieLimit>(sql, new { id });
         
         return result;  
     }
     
     public async Task<CalorieLimit?> CreateCalorieLimit(int userId, decimal calorie)
     {
-        var sql = "INSERT INTO Calorie_Limit (user_id, calorie) VALUES (@userId, @calorie)";
+        var sql = "INSERT INTO Calorie_Limit (user_id, calorie) OUTPUT INSERTED.id VALUES (@userId, @calorie) ";
         
-        var result = await _db.ExecuteAsync(sql, new { userId, calorie });
+        var result = await _db.ExecuteScalarAsync<int>(sql, new { userId, calorie });
         
         return await GetById(result);
     }

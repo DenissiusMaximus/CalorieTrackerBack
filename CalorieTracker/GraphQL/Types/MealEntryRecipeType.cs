@@ -11,5 +11,6 @@ public class MealEntryRecipeType : ObjectGraphType<MealEntryRecipe>
         Field<RecipeType>("recipe", resolve: ctx => ctx.Source.Recipe);
         Field<NutritionsType>("nutritions", resolve: ctx => ctx.Source.Nutritions);
         Field(x => x.RecipeEntryId);
+        Field(x => x.WeightGrams);
     }
 }

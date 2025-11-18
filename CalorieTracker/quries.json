@@ -1,0 +1,60 @@
+﻿{
+  "mealEntry": {
+    "getByDate": {
+      "nutrients" : {
+        "fats" : 12,
+        "proteins" : 12,
+        "carbs" : 12,
+        "calories" : 12
+      },
+      "mealEntries": [
+        {
+          "mealType": {
+            "id": 1,
+            "name": "Breakfast"
+          },
+          "nutrients": {
+            "fats": 12,
+            "proteins": 12,
+            "carbs": 12,
+            "calories": 12
+          },
+          "recipes": [
+            {
+              "id": 1,
+              "name": "Bread",
+              "weightGrams": 12,
+              "description": "Bread",
+              "createdAt": "2021-01-01",
+              "recipeEntryId": 1,
+              "nutrients": {
+                "fats": 12,
+                "proteins": 12,
+                "carbs": 12,
+                "calories": 12
+              }
+            }
+          ],
+          "foodItems": [
+            {
+              "id": 1,
+              "name": "Bread",
+              "weightGrams": 12,
+              "externalId": "123456789",
+              "createdAt": "2021-01-01",
+              "foodEntryId": 1,
+              "nutrients": {
+                "fats": 12,
+                "proteins": 12,
+                "carbs": 12,
+                "calories": 12
+              }
+            }
+          ],
+          "consumedAt": "2021-01-01"
+        }
+      ]
+    }
+  }
+}
+

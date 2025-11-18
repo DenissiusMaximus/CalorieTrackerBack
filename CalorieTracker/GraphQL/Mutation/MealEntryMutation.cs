@@ -65,22 +65,24 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 var recipeId = input.ContainsKey("recipeId") ? (int?)Convert.ToInt32(input["recipeId"]) : null;
                 var foodItemId = input.ContainsKey("foodItemId") ? (int?)Convert.ToInt32(input["foodItemId"]) : null;
 
+                bool returnded = false;
                 
                 if (foodItemId is not null)
                 {
                     var foodItem = await foodItemRepo.GetByIdAsync(foodItemId.Value);
-                    var res = await mealEntryFullRepo.CreateAsync<FoodItem>(consumedAt, userId, foodItem, mealTypeId, weightGrams);
-                    
-                    return res;
+                    var res = await mealEntryFullRepo.CreateAsync(consumedAt, userId, foodItem, mealTypeId, weightGrams);
+                    if(res) returnded = true;
+                    else returnded = false;
                 }
-                else
+                if (recipeId is not null)
                 {
                     var recipe = await recipeRepo.GetByIdAsync(recipeId.Value);
-                    var res = await mealEntryFullRepo.CreateAsync<Recipe>(consumedAt, userId, recipe, mealTypeId, weightGrams);
-
-                    return res;
+                    var res = await mealEntryFullRepo.CreateAsync(consumedAt, userId, recipe, mealTypeId, weightGrams);
+                    if(res) returnded = true;
+                    else returnded = false;
                 }
                 
+                return returnded;
             });
     }
 }
