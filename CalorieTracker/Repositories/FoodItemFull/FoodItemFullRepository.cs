@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Models;
+﻿using CalorieTracker.Data;
+using CalorieTracker.Models;
 using CalorieTracker.Repositories.Nutrition;
 using System.Data;
 namespace CalorieTracker.Repositories
@@ -6,10 +7,12 @@ namespace CalorieTracker.Repositories
     public class FoodItemFullRepository : IFoodItemFullRepository
     {
         private readonly IDbConnection _db;
+        private readonly IDbConnectionFactory _dbFactory;
 
-        public FoodItemFullRepository(IDbConnection db)
+        public FoodItemFullRepository(IDbConnection db, IDbConnectionFactory dbFactory)
         {
             _db = db;
+            _dbFactory = dbFactory;
         }
 
 
@@ -17,7 +20,7 @@ namespace CalorieTracker.Repositories
         {
             if (param.ExternalId == null)
             {
-                var foodItemRepository = new FoodItemRepository(_db);
+                var foodItemRepository = new FoodItemRepository(_db, _dbFactory);
                 var foodItem = await foodItemRepository.CreateAsync(
                     param.Name,
                     param.UserId,
@@ -26,7 +29,7 @@ namespace CalorieTracker.Repositories
 
                 if (param.CalorieAmount != null)
                 {
-                    var calorieRepository = new CalorieRepository(_db);
+                    var calorieRepository = new CalorieRepository(_db, _dbFactory);
                     var calorie = await calorieRepository.CreateAsync(new Calorie()
                     {
                         CalorieAmount = Convert.ToDecimal(param.CalorieAmount),
@@ -38,7 +41,7 @@ namespace CalorieTracker.Repositories
                 else if (param.Fat != null && param.Protein != null
                     && param.Carbohydrates != null)
                 {
-                    var nutrientRrepository = new NutrientRepository(_db);
+                    var nutrientRrepository = new NutrientRepository(_db, _dbFactory);
                     var nutrient = await nutrientRrepository.CreateAsync(new Nutrient()
                     {
                         Fat = Convert.ToDecimal(param.Fat),
@@ -69,14 +72,14 @@ namespace CalorieTracker.Repositories
 
         public async Task<IEnumerable<FoodItemFullResult?>?> GetFoodByNameAsync(string name, int userId)
         {
-            var foodItemRepo = new FoodItemRepository(_db);
+            var foodItemRepo = new FoodItemRepository(_db, _dbFactory);
             IEnumerable<FoodItem?> foodItems = await foodItemRepo.GetByNameAsync(name, userId);
             return await GetFoodAsync(foodItems);
         }
 
         public async Task<IEnumerable<FoodItemFullResult?>?> GetAllAsync(int userId)
         {
-            var foodItemRepo = new FoodItemRepository(_db);
+            var foodItemRepo = new FoodItemRepository(_db, _dbFactory);
             IEnumerable<FoodItem?> foodItems = await foodItemRepo.GetAllAsync(userId);
             return await GetFoodAsync(foodItems);
         }
@@ -90,8 +93,8 @@ namespace CalorieTracker.Repositories
             else
             {
                 var foodItemList = new List<FoodItemFullResult>();
-                var calorieRepo = new CalorieRepository(_db);
-                var nutrientRepo = new NutrientRepository(_db);
+                var calorieRepo = new CalorieRepository(_db, _dbFactory);
+                var nutrientRepo = new NutrientRepository(_db, _dbFactory);
 
                 foreach (var foodItem in foodItems)
                 {

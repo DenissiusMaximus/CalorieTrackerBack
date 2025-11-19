@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Models;
+﻿using CalorieTracker.Data;
+using CalorieTracker.Models;
 using Dapper;
 using System.Data;
 
@@ -7,10 +8,12 @@ namespace CalorieTracker.Repositories.Nutrition
     public class NutrientRepository : INutritionRepository<Nutrient>
     {
         private readonly IDbConnection _db;
+        private readonly IDbConnectionFactory _dbFactory;
 
-        public NutrientRepository(IDbConnection db)
+        public NutrientRepository(IDbConnection db, IDbConnectionFactory dbFactory)
         {
             _db = db;
+            _dbFactory = dbFactory;
         }
 
 
@@ -35,10 +38,12 @@ namespace CalorieTracker.Repositories.Nutrition
 
         public async Task<Nutrient?> GetByFoodItemIdAsync(int id)
         {
+            using var db = _dbFactory.CreateConnection();
+
             var sql = @"SELECT id, fat, protein, carbohydrates, food_item_id AS FoodItemId 
                 FROM Nutrient WHERE food_item_id = @id";
 
-            return await _db.QueryFirstOrDefaultAsync<Nutrient>(sql, new { id });
+            return await db.QueryFirstOrDefaultAsync<Nutrient>(sql, new { id });
         }
 
 

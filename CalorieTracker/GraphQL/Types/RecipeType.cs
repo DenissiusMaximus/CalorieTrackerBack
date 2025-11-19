@@ -1,11 +1,12 @@
 ﻿using CalorieTracker.Models;
+using CalorieTracker.Repositories;
 using GraphQL.Types;
 
 namespace CalorieTracker.GraphQL.Types
 {
-    public class RecipeType: ObjectGraphType<Recipe>
+    public class RecipeType : ObjectGraphType<Recipe>
     {
-        public RecipeType() 
+        public RecipeType(IRecipeRepository recipeRepository)
         {
             Field(x => x.Id);
             Field(x => x.Name);
@@ -13,7 +14,7 @@ namespace CalorieTracker.GraphQL.Types
             Field(x => x.UserId);
             Field(x => x.CreatedAt);
 
-            Field<ListGraphType<IngredientType>>("ingredients").Resolve(context => context.Source.Ingredients);
+            Field<ListGraphType<IngredientType>>("ingredients").ResolveAsync(async context => await recipeRepository.GetIngridientsAsync(context.Source.Id));
         }
     }
 }
