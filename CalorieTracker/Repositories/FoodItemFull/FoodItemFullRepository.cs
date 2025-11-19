@@ -1,5 +1,6 @@
 ﻿using CalorieTracker.Models;
 using CalorieTracker.Repositories.Nutrition;
+using System;
 using System.Data;
 namespace CalorieTracker.Repositories
 {
@@ -24,36 +25,50 @@ namespace CalorieTracker.Repositories
                     param.ExternalId
                  );
 
-                if (param.CalorieAmount != null)
-                {
-                    var calorieRepository = new CalorieRepository(_db);
-                    var calorie = await calorieRepository.CreateAsync(new Calorie()
-                    {
-                        CalorieAmount = Convert.ToDecimal(param.CalorieAmount),
-                        FoodItemId = foodItem.Id
-                    });
+                Calorie calorie;
+                Nutrient nutrient;
 
-                    return new FoodItemFullResult() { FoodItem = foodItem, Calorie = calorie };
-                }
-                else if (param.Fat != null && param.Protein != null
-                    && param.Carbohydrates != null)
+                var nutrientRrepository = new NutrientRepository(_db);
+                var calorieRepository = new CalorieRepository(_db);
+                if (param.Fat != null)
                 {
-                    var nutrientRrepository = new NutrientRepository(_db);
-                    var nutrient = await nutrientRrepository.CreateAsync(new Nutrient()
+                    
+                    nutrient = await nutrientRrepository.CreateAsync(new Nutrient()
                     {
                         Fat = Convert.ToDecimal(param.Fat),
                         Protein = Convert.ToDecimal(param.Protein),
                         Carbohydrates = Convert.ToDecimal(param.Carbohydrates),
                         FoodItemId = foodItem.Id
                     });
-
-                    return new FoodItemFullResult() { FoodItem = foodItem, Nutrient = nutrient };
+                    
+                    calorie = await calorieRepository.CreateAsync(new Calorie()
+                    {
+                        CalorieAmount = Utility.NutritionParser
+                                    .GetCalorieAmount(nutrient.Fat, nutrient.Protein, nutrient.Carbohydrates),
+                        FoodItemId = foodItem.Id
+                    });
                 }
                 else
                 {
-                    throw new Exception(@"Incorrect data! Calories and macronutrients fields 
-                        cannot all be empty at the same time");
+                    calorie = await calorieRepository.CreateAsync(new Calorie()
+                    {
+                        CalorieAmount = Convert.ToDecimal(param.CalorieAmount),
+                        FoodItemId = foodItem.Id
+                    });
+
+                    var nutrientParser = Utility.NutritionParser
+                                     .GetNutrientAmount(calorie.CalorieAmount);
+
+                    nutrient = await nutrientRrepository.CreateAsync(new Nutrient()
+                    {
+                        Fat = nutrientParser.Fat,
+                        Protein = nutrientParser.Protein,
+                        Carbohydrates = nutrientParser.Carbohydrates,
+                        FoodItemId = foodItem.Id
+                    });
+
                 }
+                return new FoodItemFullResult() { FoodItem = foodItem, Nutrient = nutrient, Calorie = calorie };
             }
             else
             {
@@ -107,24 +122,6 @@ namespace CalorieTracker.Repositories
 
                         var random = new Random();
 
-                        if (calorie == null && nutrient != null)
-                        {
-                            calorie = new Calorie()
-                            {
-                                Id = random.Next(),
-                                CalorieAmount = Utility.NutritionParser
-                                    .GetCalorieAmount(nutrient.Fat, nutrient.Protein, nutrient.Carbohydrates),
-                                FoodItemId = foodItem.Id,
-                            };
-                        }
-                        else if (nutrient == null && calorie != null)
-                        {
-                            nutrient = Utility.NutritionParser
-                                    .GetNutrientAmount(calorie.CalorieAmount);
-                            nutrient.FoodItemId = foodItem.Id;
-                            nutrient.Id = random.Next();
-
-                        }
                         foodItemList.Add(new FoodItemFullResult()
                         {
                             Calorie = calorie,
