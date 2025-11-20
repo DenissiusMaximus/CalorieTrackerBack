@@ -14,7 +14,9 @@ namespace CalorieTracker.Repositories
 
         public Task<Recipe> DeleteAsync(int id, int userId);
 
-        public Task<IEnumerable<Ingredient>> GetIngridientsAsync(int recipeId);
+        public Task<IEnumerable<Ingredient>> GetIngredientsAsync(int recipeId);
+
+        public Task<ILookup<int, Ingredient>> GetIngredientsByRecipeIdsAsync(IEnumerable<int> recipeIds, CancellationToken ct);
 
         public Task<Ingredient?> GetIngridientByIdAsync(int id, int recipeId);
 

@@ -20,37 +20,36 @@ namespace CalorieTracker.Repositories
             var calorie = await _calorieRepository.GetByFoodItemIdAsync(foodItemId);
             var nutrients = await _nutrientRepository.GetByFoodItemIdAsync(foodItemId);
 
-            if (calorie == null && nutrients == null)
-            {
-                return null;
-            }
+            return Utility.NutritionParser.GetNutritions(calorie, nutrients);
+        }
 
-            var result = new Nutritions();
+        public async Task<IDictionary<int, Nutritions>> GetByFoodItemIdsAsync(IEnumerable<int> foodItemIds, CancellationToken ct)
+        {
+            var ids = foodItemIds.Distinct().ToArray();
 
-            if(nutrients != null && calorie == null)
+            var caloriesTask = _calorieRepository.GetByFoodItemIdsAsync(ids, ct);
+            var nutrientsTask = _nutrientRepository.GetByFoodItemIdsAsync(ids, ct);
+
+            await Task.WhenAll(caloriesTask, nutrientsTask);
+
+            var calories = caloriesTask.Result;
+            var nutrients = nutrientsTask.Result;
+
+            var result = new Dictionary<int, Nutritions>();
+
+            foreach (var id in ids) 
             {
-                result.Fat = nutrients.Fat;
-                result.Protein = nutrients.Protein;
-                result.Carbohydrates = nutrients.Carbohydrates;
-                result.CalorieAmount = Utility.NutritionParser.GetCalorieAmount(result.Fat, result.Protein, result.Carbohydrates);
-            }else if(calorie != null && nutrients == null)
-            {
-                result.CalorieAmount = calorie.CalorieAmount;
-                
-                var nutrient = Utility.NutritionParser.GetNutrientAmount(result.CalorieAmount);
-                result.Fat = nutrient.Fat;
-                result.Protein = nutrient.Protein;
-                result.Carbohydrates = nutrient.Carbohydrates;
-            } else if (calorie != null && nutrients != null)
-            {
-                result.Fat = nutrients.Fat;
-                result.Protein = nutrients.Protein;
-                result.Carbohydrates = nutrients.Carbohydrates;
-                result.CalorieAmount = calorie.CalorieAmount;
-            }
-            else
-            {
-                return null;
+                calories.TryGetValue(id, out var cal);
+                nutrients.TryGetValue(id, out var nut);
+
+                var nutritions = Utility.NutritionParser.GetNutritions(cal, nut);
+
+                if (nutritions == null)
+                {
+                    continue;
+                }
+
+                result[id] = nutritions;
             }
 
             return result;

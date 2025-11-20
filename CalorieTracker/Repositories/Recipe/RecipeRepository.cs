@@ -4,7 +4,6 @@ using System.Data;
 using GraphQL;
 using CalorieTracker.Data;
 
-
 namespace CalorieTracker.Repositories
 {
     public class RecipeRepository : IRecipeRepository
@@ -13,7 +12,7 @@ namespace CalorieTracker.Repositories
 
         public RecipeRepository(IDbConnectionFactory dbFactory)
         {
-           _dbFactory = dbFactory;
+            _dbFactory = dbFactory;
         }
 
 
@@ -122,7 +121,7 @@ namespace CalorieTracker.Repositories
             return recipe;
         }
 
-        public async Task<IEnumerable<Ingredient>> GetIngridientsAsync(int recipeId)
+        public async Task<IEnumerable<Ingredient>> GetIngredientsAsync(int recipeId)
         {
             using var db = _dbFactory.CreateConnection();
 
@@ -142,7 +141,7 @@ namespace CalorieTracker.Repositories
             using var db = _dbFactory.CreateConnection();
 
             string sql = "SELECT id, recipe_id as recipeId, food_item_id as foodItemId, weight_grams as weightGrams FROM Ingredient WHERE id = @Id AND recipe_id = @RecipeId;";
-            
+
             return await db.QuerySingleOrDefaultAsync<Ingredient>(sql, new { Id = id, RecipeId = recipeId });
         }
 
@@ -182,6 +181,23 @@ namespace CalorieTracker.Repositories
             }
 
             return ingredient;
+        }
+
+        public async Task<ILookup<int, Ingredient>> GetIngredientsByRecipeIdsAsync(IEnumerable<int> recipeIds, CancellationToken ct)
+        {
+            using var db = _dbFactory.CreateConnection();
+
+            string sql = @"SELECT id, recipe_id AS RecipeId, food_item_id AS FoodItemId, weight_grams AS WeightGrams
+                            FROM Ingredient
+                            WHERE recipe_id IN @recipeIds";
+
+            var ingredients = await db.QueryAsync<Ingredient>(new CommandDefinition(
+                sql,
+                new { recipeIds },
+                cancellationToken: ct
+            ));
+
+            return ingredients.ToLookup(i => i.RecipeId);
         }
     }
 }

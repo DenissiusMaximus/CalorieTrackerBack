@@ -91,6 +91,23 @@ namespace CalorieTracker.Repositories
             return await db.QuerySingleOrDefaultAsync<FoodItem>(sql, new { id });
         }
 
+        public async Task<IDictionary<int, FoodItem>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct)
+        {
+            using var db = _dbFactory.CreateConnection();
+             
+            string sql = @"SELECT id, name, user_id AS UserId, 
+                           created_at AS CreatedAt, external_id AS ExternalId 
+                           FROM Food_Item 
+                           WHERE id IN @ids";
+
+            var foods = await db.QueryAsync<FoodItem>(new CommandDefinition(
+                sql,
+                new { ids },
+                cancellationToken: ct
+            ));
+
+            return foods.ToDictionary(f => f.Id);
+        }
 
         public async Task<IEnumerable<FoodItem?>> GetByNameAsync(string name, int userId)
         {

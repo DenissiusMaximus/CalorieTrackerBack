@@ -16,5 +16,45 @@ namespace CalorieTracker.Utility
           
             return new Nutrient() { Protein = Math.Round(protein,2), Carbohydrates = Math.Round(carb,2), Fat = Math.Round(fat,2) };
         }
+
+        public static Nutritions? GetNutritions(Calorie? calorie, Nutrient? nutrients)
+        {
+            if (calorie == null && nutrients == null)
+            {
+                return null;
+            }
+
+            var result = new Nutritions();
+
+            if (nutrients != null && calorie == null)
+            {
+                result.Fat = nutrients.Fat;
+                result.Protein = nutrients.Protein;
+                result.Carbohydrates = nutrients.Carbohydrates;
+                result.CalorieAmount = GetCalorieAmount(result.Fat, result.Protein, result.Carbohydrates);
+            }
+            else if (calorie != null && nutrients == null)
+            {
+                result.CalorieAmount = calorie.CalorieAmount;
+
+                var nutrient = GetNutrientAmount(result.CalorieAmount);
+                result.Fat = nutrient.Fat;
+                result.Protein = nutrient.Protein;
+                result.Carbohydrates = nutrient.Carbohydrates;
+            }
+            else if (calorie != null && nutrients != null)
+            {
+                result.Fat = nutrients.Fat;
+                result.Protein = nutrients.Protein;
+                result.Carbohydrates = nutrients.Carbohydrates;
+                result.CalorieAmount = calorie.CalorieAmount;
+            }
+            else
+            {
+                return null;
+            }
+
+            return result;
+        }
     }
 }

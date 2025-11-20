@@ -150,7 +150,7 @@ public class MealEntryFullRepository(
     {
         List<FoodItem> allFoodItems = new(5);
 
-        var ingridients = await recipeRepo.GetIngridientsAsync(recipe.Id);
+        var ingridients = await recipeRepo.GetIngredientsAsync(recipe.Id);
         if (ingridients.Any())
         {
             foreach (var ingridient in ingridients)
@@ -291,7 +291,7 @@ public class MealEntryFullRepository(
 
         foreach (var item in recipes)
         {
-            var ingridients = await recipeRepo.GetIngridientsAsync(item.Recipe.Id);
+            var ingridients = await recipeRepo.GetIngredientsAsync(item.Recipe.Id);
 
             if (ingridients.Any())
             {

@@ -46,6 +46,21 @@ namespace CalorieTracker.Repositories.Nutrition
             return await db.QueryFirstOrDefaultAsync<Nutrient>(sql, new { id });
         }
 
+        public async Task<IDictionary<int, Nutrient>> GetByFoodItemIdsAsync(IEnumerable<int> foodItemIds, CancellationToken ct)
+        {
+            using var db = _dbFactory.CreateConnection();
+
+            string sql = @"SELECT id, fat, protein, carbohydrates, food_item_id AS FoodItemId 
+                FROM Nutrient WHERE food_item_id IN @foodItemIds";
+
+            var nutrients = await db.QueryAsync<Nutrient>(new CommandDefinition(
+                sql,
+                new { foodItemIds },
+                cancellationToken: ct
+            ));
+
+            return nutrients.ToDictionary(n => n.FoodItemId);
+        }
 
         public async Task<Nutrient> UpdateAsync(Nutrient nutrient)
         {

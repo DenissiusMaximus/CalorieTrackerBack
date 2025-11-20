@@ -26,7 +26,7 @@ namespace CalorieTracker.GraphQL
             Field<ListGraphType<IngredientType>>("recipeIngredients").Argument<NonNullGraphType<IntGraphType>>("recipeId").ResolveAsync(async context =>
             {
                 var recipeId = context.GetArgument<int>("recipeId");
-                return await recipeRepository.GetIngridientsAsync(recipeId);
+                return await recipeRepository.GetIngredientsAsync(recipeId);
             });
 
             Field<IngredientType>("recipeIngredient").Argument<NonNullGraphType<IntGraphType>>("recipeId").Argument<NonNullGraphType<IntGraphType>>("ingredientId").ResolveAsync(async context =>
