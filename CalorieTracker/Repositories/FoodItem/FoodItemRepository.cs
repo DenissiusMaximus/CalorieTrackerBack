@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Models;
+﻿using CalorieTracker.Data;
+using CalorieTracker.Models;
 using Dapper;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Data;
@@ -8,10 +9,12 @@ namespace CalorieTracker.Repositories
     public class FoodItemRepository : IFoodItemRepository
     {
         private readonly IDbConnection _db;
+        private readonly IDbConnectionFactory _dbFactory;
 
-        public FoodItemRepository(IDbConnection db)
+        public FoodItemRepository(IDbConnection db, IDbConnectionFactory dbFactory)
         {
             _db = db;
+            _dbFactory = dbFactory;
         }
 
 
@@ -79,11 +82,13 @@ namespace CalorieTracker.Repositories
 
         public async Task<FoodItem?> GetByIdAsync(int id)
         {
+            using var db = _dbFactory.CreateConnection();
+
             string sql = @"SELECT id, name, user_id AS UserId, 
                 created_at AS CreatedAt, external_id AS ExternalId 
                 FROM Food_Item WHERE id = @id";
 
-            return await _db.QuerySingleOrDefaultAsync<FoodItem>(sql, new { id });
+            return await db.QuerySingleOrDefaultAsync<FoodItem>(sql, new { id });
         }
 
 
