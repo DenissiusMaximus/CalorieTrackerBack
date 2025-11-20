@@ -47,7 +47,7 @@ namespace CalorieTracker.Repositories
             return recipe;
         }
 
-        public async Task<IEnumerable<Recipe>> GetAllAsync(int userId)
+        public async Task<IEnumerable<Recipe>> GetAllAsync(int userId, string? search = null)
         {
             using var db = _dbFactory.CreateConnection();
 
@@ -58,9 +58,14 @@ namespace CalorieTracker.Repositories
                             r.user_id AS UserId,
                             r.created_at AS CreatedAt
                             FROM Recipe r
-                            WHERE r.user_id = @UserId;";
+                            WHERE r.user_id = @UserId";
+            
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                sql += " AND r.name LIKE '%' + @Search + '%'";
+            }
 
-            return await db.QueryAsync<Recipe>(sql, new { UserId = userId });
+            return await db.QueryAsync<Recipe>(sql, new { UserId = userId, Search = search });
         }
 
         public async Task<Recipe?> GetByIdAsync(int id)
@@ -82,17 +87,42 @@ namespace CalorieTracker.Repositories
         public async Task<Recipe> UpdateAsync(Recipe recipe)
         {
             using var db = _dbFactory.CreateConnection();
+            using var t = db.BeginTransaction();
 
-            string sql = @"UPDATE Recipe
+            string updateRecipeSql = @"UPDATE Recipe
                            SET name = @Name, description = @Description
                            WHERE id = @Id AND user_id = @UserId;";
 
-            var affected = await db.ExecuteAsync(sql, new { recipe.Name, recipe.Description, recipe.Id, recipe.UserId });
+            var affected = await db.ExecuteAsync(updateRecipeSql, new { recipe.Name, recipe.Description, recipe.Id, recipe.UserId }, t);
 
             if (affected == 0)
             {
                 throw new ExecutionError("No recipe found to update");
             }
+
+            string deleteIngredientsSql = @"DELETE FROM Ingredient
+                                            WHERE recipe_id = @RecipeId;";
+
+            await db.ExecuteAsync(deleteIngredientsSql, new { RecipeId = recipe.Id }, t);
+
+            if (recipe.Ingredients != null && recipe.Ingredients.Any())
+            {
+                foreach (var ingredient in recipe.Ingredients)
+                {
+                    ingredient.RecipeId = recipe.Id;
+                }
+
+                string insertIngredientSql = @"INSERT INTO Ingredient (recipe_id, food_item_id, weight_grams)
+                                                     VALUES (@RecipeId, @FoodItemId, @WeightGrams);";
+
+                await db.ExecuteAsync(
+                    insertIngredientSql,
+                    recipe.Ingredients,
+                    t
+                );
+            }
+
+            t.Commit();
 
             return recipe;
         }

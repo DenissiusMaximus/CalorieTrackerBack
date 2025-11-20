@@ -12,9 +12,12 @@ namespace CalorieTracker.GraphQL
     {
         public RecipeQuery(IRecipeRepository recipeRepository)
         {
-            Field<ListGraphType<RecipeType>>("recipes").ResolveAsync(async context =>
+            Field<ListGraphType<RecipeType>>("recipes").Argument<StringGraphType>("search").ResolveAsync(async context =>
             {
-                return await recipeRepository.GetAllAsync(context.GetUserId());
+                var userId = context.GetUserId();
+                var search = context.GetArgument<string?>("search", null);
+                
+                return await recipeRepository.GetAllAsync(context.GetUserId(), search);
             });
 
             Field<RecipeType>("recipe").Argument<NonNullGraphType<IntGraphType>>("recipeId").ResolveAsync(async context =>
