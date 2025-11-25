@@ -8,6 +8,8 @@ namespace CalorieTracker.Repositories
 
         public Task<MealType?> GetByIdAsync(int id);
 
+        Task<IEnumerable<MealType>> GetByIdAsync(IEnumerable<int> ids);
+
         public Task<MealType> CreateAsync(MealType mealType);
 
         public Task<MealType> UpdateAsync(MealType mealType);

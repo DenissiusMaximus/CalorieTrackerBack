@@ -12,6 +12,42 @@ namespace CalorieTracker.Repositories
         {
             _db = db;
         }
+        
+        public async Task<IEnumerable<FoodEntryDto>> GetByMealEntryIdAsync(IEnumerable<int> mealEntryIds, int userId)
+        {
+            var sql = @"
+                SELECT
+                    me.id            AS MealEntryId,
+                    
+                    fe.id            AS FoodEntryId,
+                    fe.weight_grams  AS FoodEntryWeightGrams,
+
+                    fi.id            AS FoodItemId,
+                    fi.name          AS FoodItemName,
+                    fi.external_id   AS FoodItemExternalId,
+                    fi.created_at    AS FoodItemCreatedAt,
+                    fi.user_id       AS FoodItemUserId,
+
+                    c.calorie_amount AS NutritionCalorieAmount,
+                    n.fat            AS NutritionFat,
+                    n.protein        AS NutritionProtein,
+                    n.carbohydrates  AS NutritionCarbohydrates
+
+                FROM Food_Entry fe
+                JOIN Food_Item fi ON fi.id = fe.food_item_id
+                LEFT JOIN Calorie c ON c.food_item_id = fi.id
+                LEFT JOIN Nutrient n ON n.food_item_id = fi.id
+                LEFT JOIN Meal_Entry me ON me.id = fe.meal_entry_id
+                WHERE fe.meal_entry_id IN @mealEntryIds
+                  AND fe.user_id = @userId;
+            ";
+
+            return await _db.QueryAsync<FoodEntryDto>(sql, new
+            {
+                mealEntryIds, 
+                userId
+            });
+        }
 
 
         public async Task<IEnumerable<FoodEntry>?> GetByMealEntryIdAsync(int mealEntryId, int userId)
@@ -52,8 +88,6 @@ namespace CalorieTracker.Repositories
             {
                 _db.Open();
             }
-            
-            //TODO перевіряти чи належить юзеру
         
             return await _db.ExecuteAsync(sql, new { id = foodEntryId }) > 0;
         }

@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.36301.6 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CalorieTracker", "CalorieTracker\CalorieTracker.csproj", "{048433F9-148E-4D3F-AE0C-2A86AEE05407}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestProject1", "TestProject1\TestProject1.csproj", "{B2103FDB-268B-43CD-B99C-7AD6FE39DCEA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{048433F9-148E-4D3F-AE0C-2A86AEE05407}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{048433F9-148E-4D3F-AE0C-2A86AEE05407}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{048433F9-148E-4D3F-AE0C-2A86AEE05407}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2103FDB-268B-43CD-B99C-7AD6FE39DCEA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2103FDB-268B-43CD-B99C-7AD6FE39DCEA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2103FDB-268B-43CD-B99C-7AD6FE39DCEA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2103FDB-268B-43CD-B99C-7AD6FE39DCEA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
