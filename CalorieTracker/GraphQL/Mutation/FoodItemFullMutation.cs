@@ -23,6 +23,16 @@ namespace CalorieTracker.GraphQL.Mutation
 
                    return await foodItemFullRepository.CreateAsync(foodItemFull);
                });
+
+            Field<bool>("deleteFoodItemFull")
+               .Argument<NonNullGraphType<IntGraphType>>("foodItemId")
+               .ResolveAsync(async context =>
+               {
+                   var foodItemId = context.GetArgument<int>("foodItemId");
+                   int userId = context.GetUserId();
+
+                   return await foodItemFullRepository.DeleteAsync(userId, foodItemId);
+               });
         }
     }
 }
