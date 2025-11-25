@@ -65,7 +65,7 @@ namespace CalorieTracker.Repositories.Nutrition
             return calorie;
         }
 
-        public async Task<bool> DeleteAsync(int nutritionId)
+        public async Task<Calorie?> DeleteAsync(int nutritionId)
         {
             Calorie? calorie = await GetByIdAsync(nutritionId);
 
@@ -80,10 +80,10 @@ namespace CalorieTracker.Repositories.Nutrition
 
             if (affected == 0)
             {
-                return false;
+                return null;
             }
 
-            return true;
+            return calorie;
         }
     }
 }

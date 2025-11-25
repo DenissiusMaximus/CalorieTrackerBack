@@ -138,7 +138,7 @@ namespace CalorieTracker.Repositories
             }
         }
 
-        public async Task<bool> DeleteAsync(int userId, int foodItemId)
+        public async Task<FoodItemFullResult> DeleteAsync(int userId, int foodItemId)
         {
             var foodItemRepository = new FoodItemRepository(_db);
             var foodItem = await foodItemRepository.GetByIdAsync(foodItemId);
@@ -149,18 +149,16 @@ namespace CalorieTracker.Repositories
 
             CalorieRepository calorieRepository = new(_db);
             NutrientRepository nutrientRepository = new(_db);
-            bool calorieDeleteSuccess = true,
-                nutrientDeleteSuccess = true;
 
             Calorie? calorie = await calorieRepository.GetByFoodItemIdAsync(foodItemId);
             if (calorie != null)
             {
-                calorieDeleteSuccess = await calorieRepository.DeleteAsync(calorie.Id);
+                calorie = await calorieRepository.DeleteAsync(calorie.Id);
             }
             Nutrient? nutrient = await nutrientRepository.GetByFoodItemIdAsync(foodItemId);
             if (nutrient != null)
             {
-                nutrientDeleteSuccess = await nutrientRepository.DeleteAsync(nutrient.Id);
+                nutrient = await nutrientRepository.DeleteAsync(nutrient.Id);
             }
 
 
@@ -173,9 +171,9 @@ namespace CalorieTracker.Repositories
                     await foodEntryRepository.DeleteAsync(foodEntry.Id, userId);
                 }
             }
-            await foodItemRepository.DeleteAsync(foodItemId, userId);
+            foodItem = await foodItemRepository.DeleteAsync(foodItemId, userId);
 
-            return calorieDeleteSuccess && nutrientDeleteSuccess;
+            return new FoodItemFullResult() {Calorie = calorie, Nutrient = nutrient, FoodItem = foodItem };
         }
     }
 }

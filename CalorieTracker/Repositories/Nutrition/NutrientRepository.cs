@@ -71,7 +71,7 @@ namespace CalorieTracker.Repositories.Nutrition
             return await _db.QueryFirstOrDefaultAsync<Nutrient>(sql, new { id = nutritionId });
         }
 
-        public async Task<bool> DeleteAsync(int nutritionId)
+        public async Task<Nutrient?> DeleteAsync(int nutritionId)
         {
             Nutrient? nutrient = await GetByIdAsync(nutritionId);
 
@@ -86,10 +86,10 @@ namespace CalorieTracker.Repositories.Nutrition
 
             if (affected == 0)
             {
-                return false;
+                return null;
             }
 
-            return true;
+            return nutrient;
         }
     }
 }
