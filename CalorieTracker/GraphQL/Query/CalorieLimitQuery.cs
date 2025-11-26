@@ -28,5 +28,15 @@ public class CalorieLimitQuery : ObjectGraphType<object>
                 return await repo.GetByUserId(userId);
             });
 
+        Field<CalorieLimitType>("getByDate")
+            .Argument<NonNullGraphType<DateTimeGraphType>> ("date")
+            .ResolveAsync(async context =>
+            {
+                var date = context.GetArgument<DateTime>("date");
+                var userId = context.GetUserId();
+
+                return await repo.GetByDate(date, userId);
+            });
+
     }
 }
