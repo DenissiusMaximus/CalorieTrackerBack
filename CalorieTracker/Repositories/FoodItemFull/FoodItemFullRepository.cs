@@ -16,7 +16,6 @@ namespace CalorieTracker.Repositories
             _dbFactory = dbFactory;
         }
 
-
         public async Task<FoodItemFullResult> CreateAsync(FoodItemFull param)
         {
             if (param.ExternalId == null)
@@ -42,7 +41,7 @@ namespace CalorieTracker.Repositories
                         Carbohydrates = Convert.ToDecimal(param.Carbohydrates),
                         FoodItemId = foodItem.Id
                     });
-                    
+
                     calorie = await calorieRepository.CreateAsync(new Calorie()
                     {
                         CalorieAmount = Utility.NutritionParser
@@ -139,6 +138,44 @@ namespace CalorieTracker.Repositories
 
                 return foodItemList;
             }
+        }
+
+        public async Task<FoodItemFullResult> DeleteAsync(int userId, int foodItemId)
+        {
+            var foodItemRepository = new FoodItemRepository(_db);
+            var foodItem = await foodItemRepository.GetByIdAsync(foodItemId);
+            if (foodItem != null && foodItem.UserId != userId)
+            {
+                throw new Exception("Invalid food item to delete");
+            }
+
+            CalorieRepository calorieRepository = new(_db);
+            NutrientRepository nutrientRepository = new(_db);
+
+            Calorie? calorie = await calorieRepository.GetByFoodItemIdAsync(foodItemId);
+            if (calorie != null)
+            {
+                calorie = await calorieRepository.DeleteAsync(calorie.Id);
+            }
+            Nutrient? nutrient = await nutrientRepository.GetByFoodItemIdAsync(foodItemId);
+            if (nutrient != null)
+            {
+                nutrient = await nutrientRepository.DeleteAsync(nutrient.Id);
+            }
+
+
+            FoodEntryRepository foodEntryRepository = new(_db);
+            var foodEntries = await foodEntryRepository.GetByFoodItemIdAsync(foodItemId, userId);
+            if (foodEntries != null)
+            {
+                foreach (var foodEntry in foodEntries)
+                {
+                    await foodEntryRepository.DeleteAsync(foodEntry.Id, userId);
+                }
+            }
+            foodItem = await foodItemRepository.DeleteAsync(foodItemId, userId);
+
+            return new FoodItemFullResult() {Calorie = calorie, Nutrient = nutrient, FoodItem = foodItem };
         }
     }
 }

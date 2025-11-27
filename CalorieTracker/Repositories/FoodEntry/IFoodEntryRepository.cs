@@ -6,6 +6,7 @@ namespace CalorieTracker.Repositories
     {
         public Task<FoodEntry?> CreateAsync(FoodEntry foodEntry);
         public Task<IEnumerable<FoodEntry>?> GetByMealEntryIdAsync(int mealEntryId, int userId);
+        public Task<IEnumerable<FoodEntry>?> GetByFoodItemIdAsync(int foodItemId, int userId);
         Task<bool> DeleteAsync(int recipeEntryId, int userId);
     }
 }

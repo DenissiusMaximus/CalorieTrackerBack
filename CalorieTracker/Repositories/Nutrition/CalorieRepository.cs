@@ -16,7 +16,6 @@ namespace CalorieTracker.Repositories.Nutrition
             _dbFactory = dbFactory;
         }
 
-
         public async Task<Calorie> CreateAsync(Calorie calorie)
         {
             var sql = @"INSERT INTO Calorie (calorie_amount, food_item_id)
@@ -32,7 +31,6 @@ namespace CalorieTracker.Repositories.Nutrition
 
             return calorie;
         }
-
 
         public async Task<Calorie?> GetByFoodItemIdAsync(int id)
         {
@@ -59,6 +57,13 @@ namespace CalorieTracker.Repositories.Nutrition
 
             return calories.ToDictionary(c => c.FoodItemId);
         }
+        public async Task<Calorie?> GetByIdAsync(int nutritionId)
+        {
+            var sql = @"SELECT id, calorie_amount AS CalorieAmount, food_item_id AS FoodItemId
+                FROM Calorie WHERE id = @id";
+
+            return await _db.QueryFirstOrDefaultAsync<Calorie>(sql, new { id = nutritionId });
+        }
 
         public async Task<Calorie> UpdateAsync(Calorie calorie)
         {
@@ -75,6 +80,27 @@ namespace CalorieTracker.Repositories.Nutrition
             if (affected == 0)
             {
                 throw new Exception($"No calorie found with id {calorie.Id}");
+            }
+
+            return calorie;
+        }
+
+        public async Task<Calorie?> DeleteAsync(int nutritionId)
+        {
+            Calorie? calorie = await GetByIdAsync(nutritionId);
+
+            if (calorie == null)
+            {
+                throw new Exception("No calorie found to delete");
+            }
+
+            string sql = @"DELETE FROM Calorie WHERE id = @id";
+
+            int affected = await _db.ExecuteAsync(sql, new { id = nutritionId });
+
+            if (affected == 0)
+            {
+                return null;
             }
 
             return calorie;

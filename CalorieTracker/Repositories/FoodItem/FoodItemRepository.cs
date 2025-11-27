@@ -46,7 +46,6 @@ namespace CalorieTracker.Repositories
             };
         }
 
-
         public async Task<FoodItem> DeleteAsync(int id, int userId)
         {
             FoodItem? foodItem = await GetByIdAsync(id);
@@ -69,7 +68,6 @@ namespace CalorieTracker.Repositories
             return foodItem;
         }
 
-
         public async Task<IEnumerable<FoodItem>> GetAllAsync(int userId)
         {
             string sql = @"SELECT id, name, user_id AS UserId, 
@@ -78,7 +76,6 @@ namespace CalorieTracker.Repositories
 
             return await _db.QueryAsync<FoodItem>(sql, new { userId });
         }
-
 
         public async Task<FoodItem?> GetByIdAsync(int id)
         {
@@ -117,7 +114,6 @@ namespace CalorieTracker.Repositories
 
             return await _db.QueryAsync<FoodItem>(sql, new { name, userId });
         }
-
 
         public async Task<FoodItem> UpdateAsync(FoodItem foodItem)
         {
