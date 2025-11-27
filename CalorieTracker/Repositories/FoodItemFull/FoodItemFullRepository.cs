@@ -142,15 +142,15 @@ namespace CalorieTracker.Repositories
 
         public async Task<FoodItemFullResult> DeleteAsync(int userId, int foodItemId)
         {
-            var foodItemRepository = new FoodItemRepository(_db);
+            var foodItemRepository = new FoodItemRepository(_db, _dbFactory);
             var foodItem = await foodItemRepository.GetByIdAsync(foodItemId);
             if (foodItem != null && foodItem.UserId != userId)
             {
                 throw new Exception("Invalid food item to delete");
             }
 
-            CalorieRepository calorieRepository = new(_db);
-            NutrientRepository nutrientRepository = new(_db);
+            CalorieRepository calorieRepository = new(_db, _dbFactory);
+            NutrientRepository nutrientRepository = new(_db, _dbFactory);
 
             Calorie? calorie = await calorieRepository.GetByFoodItemIdAsync(foodItemId);
             if (calorie != null)
