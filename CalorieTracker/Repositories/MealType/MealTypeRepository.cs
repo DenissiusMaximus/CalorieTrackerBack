@@ -20,6 +20,15 @@ namespace CalorieTracker.Repositories
 
             return await _db.QueryAsync<MealType>(sql, new { UserId = userId });
         }
+        
+        
+        public async Task<IEnumerable<MealType>> GetByIdAsync(IEnumerable<int> ids)
+        {
+            var sql =
+                @"SELECT id, name, user_id as UserId FROM Meal_Type WHERE id IN @ids";
+
+            return await _db.QueryAsync<MealType>(sql, new { ids });
+        }
 
         public async Task<MealType?> GetByIdAsync(int id)
         {

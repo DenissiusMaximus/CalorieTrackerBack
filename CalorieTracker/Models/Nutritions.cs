@@ -2,11 +2,11 @@
 
 public class Nutritions
 {
-    public decimal CalorieAmount { get; set; } = 0;
+    public decimal CalorieAmount { get; set; }
     
-    public decimal Fat { get; set; } = 0;
+    public decimal Fat { get; set; }
 
-    public decimal Protein { get; set; } = 0;
+    public decimal Protein { get; set; }
 
-    public decimal Carbohydrates { get; set; } = 0;
+    public decimal Carbohydrates { get; set; }
 }

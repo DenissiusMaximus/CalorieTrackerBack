@@ -13,6 +13,15 @@ public class MealEntryRepository : IMealEntryRepository
     {
         _db = db;
     }
+    
+    public async Task<IEnumerable<MealEntry?>> GetByIdAsync(IEnumerable<int> ids)
+    {
+        var sql =
+            @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
+            FROM Meal_Entry WHERE id IN @ids";
+
+        return await _db.QueryAsync<MealEntry>(sql, new { ids });
+    }
 
     public async Task<MealEntry?> GetByIdAsync(int id)
     {
@@ -37,7 +46,7 @@ public class MealEntryRepository : IMealEntryRepository
         var sql =
             @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
             FROM Meal_Entry
-            WHERE consumed_at = @consumedAt AND user_id = @userId";
+            WHERE CAST(consumed_at AS date) = CAST(@consumedAt AS date) AND user_id = @userId";
 
         return await _db.QueryAsync<MealEntry>(sql, new { consumedAt, userId });
     }
