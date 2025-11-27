@@ -44,6 +44,38 @@ public class MealEntryQuery : ObjectGraphType<object>
                 };
             });
 
+        Field<MealEntryFullType>("getLastMealEntries")
+           .ResolveAsync(async context =>
+           {
+               var id = context.GetUserId();
+
+               var nutritions = new Nutritions();
+
+               var mealEntries = await mealEntryFullRepo.GetLastMealEntries(id);
+
+               foreach (var item in mealEntries)
+               {
+                   Nutrient nutrient = new();
+                   if (item?.Nutritions.Carbohydrates == null)
+                   {
+                       nutrient = Utility.NutritionParser
+                                   .GetNutrientAmount(nutritions.CalorieAmount);
+                   }
+                   nutritions.CalorieAmount += item?.Nutritions.CalorieAmount ??
+                       Utility.NutritionParser.GetCalorieAmount(nutritions.Fat, nutritions.Protein, nutritions.Carbohydrates);
+
+                   nutritions.Carbohydrates += item?.Nutritions.Carbohydrates ?? nutrient.Carbohydrates;
+                   nutritions.Fat += item?.Nutritions.Fat ?? nutrient.Fat;
+                   nutritions.Protein += item?.Nutritions.Protein ?? nutrient.Protein;
+               }
+
+               return new
+               {
+                   nutritions,
+                   mealEntries
+               };
+           });
+
         Field<MealEntryFullType>("getByDate")
             .Argument<NonNullGraphType<DateGraphType>>("date")
             .ResolveAsync(async context =>

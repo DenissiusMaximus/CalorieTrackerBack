@@ -59,6 +59,13 @@ namespace CalorieTracker.Repositories
         }
 
 
+        public async Task<IEnumerable<FoodEntry>?> GetByFoodItemIdAsync(int foodItemId, int userId)
+        {
+            var sql = @"SELECT id, food_item_id AS FoodItemId, meal_entry_id AS MealEntryId, user_id AS UserId, weight_grams AS WeightGrams
+                FROM Food_Entry WHERE food_item_id = @foodItemId AND user_id = @userId";
+            return await _db.QueryAsync<FoodEntry>(sql, new { foodItemId, userId });
+        }
+
         public async Task<FoodEntry> CreateAsync(FoodEntry foodEntry)
         {
             var sql = @"
@@ -89,7 +96,7 @@ namespace CalorieTracker.Repositories
                 _db.Open();
             }
         
-            return await _db.ExecuteAsync(sql, new { id = foodEntryId }) > 0;
+            return await _db.ExecuteAsync(sql, new { id = foodEntryId, userId }) > 0;
         }
     }
 }

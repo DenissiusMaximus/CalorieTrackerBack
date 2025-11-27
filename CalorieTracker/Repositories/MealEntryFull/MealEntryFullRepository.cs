@@ -21,10 +21,10 @@ public class MealEntryFullRepository(
     {
         var mealEntry = await mealEntryRepo.GetByIdAsync(mealEntryId);
         var id = mealEntry?.Id ?? 0;
-        
+
         if (mealEntry is null || mealEntry.UserId != userId)
             return false;
-        
+
         return await mealEntryRepo.DeleteAsync(id);
     }
     

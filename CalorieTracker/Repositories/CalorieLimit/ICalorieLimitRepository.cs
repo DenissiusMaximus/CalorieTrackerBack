@@ -8,4 +8,5 @@ public interface ICalorieLimitRepository
     Task<CalorieLimit?> GetById(int id);
     Task<CalorieLimit?> CreateCalorieLimit(int userId, decimal calorie);
     Task<bool> DeleteCalorieLimit(int id);
+    Task<CalorieLimit?> GetByDate(DateTime date, int userId);
 }

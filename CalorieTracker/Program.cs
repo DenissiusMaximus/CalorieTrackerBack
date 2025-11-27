@@ -1,3 +1,4 @@
+using CalorieTracker.Data;
 using CalorieTracker.Graphql;
 using CalorieTracker.Graphql.Types;
 using CalorieTracker.Models;
@@ -17,7 +18,7 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddScoped<IDbConnectionFactory, SqlConnectionFactory>();
 builder.Services.AddScoped<JwtService>();
 builder.Services.AddSingleton<IGraphQLTextSerializer, GraphQL.SystemTextJson.GraphQLSerializer>();
 
@@ -34,6 +35,7 @@ builder.Services.AddScoped<IMealTypeRepository, MealTypeRepository>();
 builder.Services.AddScoped<INutritionRepository<Nutrient>, NutrientRepository>();
 builder.Services.AddScoped<INutritionRepository<Calorie>, CalorieRepository>();
 builder.Services.AddScoped<IRecipeRepository, RecipeRepository>();
+builder.Services.AddScoped<INutritionsRepository, NutritionsRepository>();
 builder.Services.AddScoped<IRecipeEntryRepository, RecipeEntryRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFoodItemFullRepository, FoodItemFullRepository>();

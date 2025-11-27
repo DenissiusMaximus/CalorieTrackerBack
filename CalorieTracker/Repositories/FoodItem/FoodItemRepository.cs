@@ -1,4 +1,5 @@
-﻿using CalorieTracker.Models;
+﻿using CalorieTracker.Data;
+using CalorieTracker.Models;
 using Dapper;
 using Microsoft.AspNetCore.Http.HttpResults;
 using System.Data;
@@ -8,10 +9,12 @@ namespace CalorieTracker.Repositories
     public class FoodItemRepository : IFoodItemRepository
     {
         private readonly IDbConnection _db;
+        private readonly IDbConnectionFactory _dbFactory;
 
-        public FoodItemRepository(IDbConnection db)
+        public FoodItemRepository(IDbConnection db, IDbConnectionFactory dbFactory)
         {
             _db = db;
+            _dbFactory = dbFactory;
         }
 
 
@@ -43,7 +46,6 @@ namespace CalorieTracker.Repositories
             };
         }
 
-
         public async Task<FoodItem> DeleteAsync(int id, int userId)
         {
             FoodItem? foodItem = await GetByIdAsync(id);
@@ -66,7 +68,6 @@ namespace CalorieTracker.Repositories
             return foodItem;
         }
 
-
         public async Task<IEnumerable<FoodItem>> GetAllAsync(int userId)
         {
             string sql = @"SELECT id, name, user_id AS UserId, 
@@ -76,16 +77,34 @@ namespace CalorieTracker.Repositories
             return await _db.QueryAsync<FoodItem>(sql, new { userId });
         }
 
-
         public async Task<FoodItem?> GetByIdAsync(int id)
         {
+            using var db = _dbFactory.CreateConnection();
+
             string sql = @"SELECT id, name, user_id AS UserId, 
                 created_at AS CreatedAt, external_id AS ExternalId 
                 FROM Food_Item WHERE id = @id";
 
-            return await _db.QuerySingleOrDefaultAsync<FoodItem>(sql, new { id });
+            return await db.QuerySingleOrDefaultAsync<FoodItem>(sql, new { id });
         }
 
+        public async Task<IDictionary<int, FoodItem>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct)
+        {
+            using var db = _dbFactory.CreateConnection();
+             
+            string sql = @"SELECT id, name, user_id AS UserId, 
+                           created_at AS CreatedAt, external_id AS ExternalId 
+                           FROM Food_Item 
+                           WHERE id IN @ids";
+
+            var foods = await db.QueryAsync<FoodItem>(new CommandDefinition(
+                sql,
+                new { ids },
+                cancellationToken: ct
+            ));
+
+            return foods.ToDictionary(f => f.Id);
+        }
 
         public async Task<IEnumerable<FoodItem?>> GetByNameAsync(string name, int userId)
         {
@@ -95,7 +114,6 @@ namespace CalorieTracker.Repositories
 
             return await _db.QueryAsync<FoodItem>(sql, new { name, userId });
         }
-
 
         public async Task<FoodItem> UpdateAsync(FoodItem foodItem)
         {
