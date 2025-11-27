@@ -15,5 +15,6 @@ public interface IMealEntryFullRepository
         decimal weightGrams);
     
     Task<bool> DeleteAsync(int mealEntryId, int userId);
+
     Task<List<MealEntryFull>?> GetLastMealEntries(int userId, int limit = 5);
 }

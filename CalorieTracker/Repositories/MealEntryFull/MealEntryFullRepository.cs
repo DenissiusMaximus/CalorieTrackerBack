@@ -10,11 +10,7 @@ public class MealEntryFullRepository(
     IMealEntryRepository mealEntryRepo,
     IFoodEntryRepository foodEntryRepo,
     IRecipeEntryRepository recipeEntryRepo,
-    IMealTypeRepository mealTypeRepo,
-    IRecipeRepository recipeRepo,
-    IFoodItemRepository foodItemRepo,
-    INutritionRepository<Calorie> calorieRepo,
-    INutritionRepository<Nutrient> nutrientRepo)
+    IMealTypeRepository mealTypeRepo)
     : IMealEntryFullRepository
 {
     public async Task<bool> DeleteAsync(int mealEntryId, int userId)
@@ -196,6 +192,61 @@ public class MealEntryFullRepository(
         };
             
         return newMealEntryFoodItem;
+    }
+    
+    public async Task<List<MealEntryFull>?> GetLastMealEntries(int userId, int limit = 5)
+    {
+        var list = await GetByUserIdAsync(userId);
+        if (list == null)
+        {
+            return null;
+        }
+        list = list.OrderByDescending(m => m.ConsumedAt).ToList();
+
+        var limitItems = new List<MealEntryFull>();
+        var allFoodItems = new HashSet<int>();
+
+        foreach (var mealEntry in list)
+        {
+            if (limit == 0)
+            {
+                break;
+            }
+
+            if (mealEntry == null || mealEntry?.FoodItems == null)
+            {
+                continue;
+            }
+            int mealEntryCount = mealEntry.FoodItems.Count();
+
+            var index = limitItems.Count();
+            limitItems.Add(mealEntry);
+            var filteredFoodItems = new List<MealEntryFoodItem>(); 
+            getFilteredItems(mealEntry.FoodItems, filteredFoodItems);
+            limitItems[index].FoodItems = filteredFoodItems;
+            limit -= filteredFoodItems.Count();
+        }
+
+        void getFilteredItems(List<MealEntryFoodItem> foodItems, List<MealEntryFoodItem> filteredFoodItems){
+            int length = 0;
+            foreach (var foodItem in foodItems)
+            {
+                if(length >= limit)
+                {
+                    break;
+                }
+                if (foodItem == null || allFoodItems.Contains(foodItem.FoodItem.Id))
+                {
+                    continue;
+                }
+
+                filteredFoodItems.Add(foodItem);
+                allFoodItems.Add(foodItem.FoodItem.Id);
+                length++;
+            }
+        }
+
+        return limitItems;
     }
     
     private async Task<MealEntryRecipe> CreateModel(List<RecipeEntryDto> flat)
