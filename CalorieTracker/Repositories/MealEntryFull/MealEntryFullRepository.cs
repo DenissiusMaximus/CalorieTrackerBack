@@ -78,7 +78,8 @@ public class MealEntryFullRepository(
     {
         var idList = ids.ToList();
 
-        var mealEntries = await mealEntryRepo.GetByIdAsync(idList);
+        var mealEntriesRaw = await mealEntryRepo.GetByIdAsync(idList);
+        var mealEntries = mealEntriesRaw.ToList();
         
         var mealTypeIds = mealEntries.Select(x => x.MealTypeId)
             .Where(x => x.HasValue)
@@ -90,6 +91,7 @@ public class MealEntryFullRepository(
         var foodEntries = await foodEntryRepo.GetByMealEntryIdAsync(idList, userId);
         var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(idList, userId);
         
+        
         var foodByMealEntry = foodEntries
             .GroupBy(f => f.MealEntryId)
             .ToDictionary(g => g.Key, g => g.ToList());
@@ -100,46 +102,51 @@ public class MealEntryFullRepository(
         
         List<MealEntryFull> mealEntriesFull = new();
 
-        foreach (var mealEntry in mealEntries)
-        {
-            var newMealEntry = new MealEntryFull();
-            newMealEntry.MealType = mealTypes.FirstOrDefault(x => x.Id == mealEntry.MealTypeId);
-            newMealEntry.ConsumedAt = mealEntry.ConsumedAt;
-            
-            var foodEntryList = foodByMealEntry.GetValueOrDefault(mealEntry.Id);
-            List<MealEntryFoodItem> mealEntryFoodItems = new();
-
-            foreach (var dto in foodEntryList)
+        if(mealEntries.Any())
+            foreach (var mealEntry in mealEntries)
             {
-                mealEntryFoodItems.Add(await CreateModel(dto));
-            }
+                var newMealEntry = new MealEntryFull();
+                newMealEntry.MealType = mealTypes?.FirstOrDefault(x => x.Id == mealEntry.MealTypeId);
+                newMealEntry.ConsumedAt = mealEntry?.ConsumedAt;
+                
+                var foodEntryList = foodByMealEntry.GetValueOrDefault(mealEntry.Id);
+                List<MealEntryFoodItem> mealEntryFoodItems = new();
 
-            newMealEntry.FoodItems = mealEntryFoodItems;
-            
-            var recipeEntryList = recipeByMealEntry.GetValueOrDefault(mealEntry.Id);
-            
-            var recipeEntryById = recipeEntryList?
-                .GroupBy(r => r.RecipeEntryId)
-                .ToDictionary(g => g.Key, g => g.ToList());
-            
-            List<MealEntryRecipe> mealEntryRecipes = new();
-            
-            if(recipeEntryList is not null)
-                foreach (var dto in recipeEntryList)
-                {
-                    var flat = recipeEntryById.GetValueOrDefault(dto.RecipeEntryId);
-                    if (flat is null)
-                        continue;
-                    
-                    mealEntryRecipes.Add(await CreateModel(flat));
-                }
-            
-            newMealEntry.Recipes = mealEntryRecipes;
-            newMealEntry.FoodItems = mealEntryFoodItems;
-            newMealEntry.Nutritions = new Nutritions();
-            
-            mealEntriesFull.Add(newMealEntry);
-        }
+                if(foodEntryList is not null && foodEntryList.Any())
+                    foreach (var dto in foodEntryList)
+                    {
+                        mealEntryFoodItems.Add(await CreateModel(dto));
+                    }
+
+                newMealEntry.FoodItems = mealEntryFoodItems;
+                
+                var recipeEntryList = recipeByMealEntry.GetValueOrDefault(mealEntry.Id);
+                
+                var recipeEntryById = recipeEntryList?
+                    .GroupBy(r => r.RecipeEntryId)
+                    .ToDictionary(g => g.Key, g => g.ToList());
+                
+                List<MealEntryRecipe> mealEntryRecipes = new();
+                
+                if(recipeEntryList is not null && recipeEntryList.Any())
+                    foreach (var dto in recipeEntryList)
+                    {
+                        if (recipeEntryById is not null && recipeEntryById.Any())
+                        {
+                            var flat = recipeEntryById.GetValueOrDefault(dto.RecipeEntryId);
+                            if (flat is null)
+                                continue;
+                        
+                            mealEntryRecipes.Add(await CreateModel(flat));
+                        }
+                    }
+                
+                newMealEntry.Recipes = mealEntryRecipes;
+                newMealEntry.FoodItems = mealEntryFoodItems;
+                newMealEntry.Nutritions = new Nutritions();
+                
+                mealEntriesFull.Add(newMealEntry);
+            }
         
         return mealEntriesFull;
     }
