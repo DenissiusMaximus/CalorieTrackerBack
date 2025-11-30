@@ -143,12 +143,35 @@ public class MealEntryFullRepository(
                 
                 newMealEntry.Recipes = mealEntryRecipes;
                 newMealEntry.FoodItems = mealEntryFoodItems;
-                newMealEntry.Nutritions = new Nutritions();
+                newMealEntry.Nutritions = await NutritionsFromMealEntryItems(mealEntryFoodItems, mealEntryRecipes);
+                
                 
                 mealEntriesFull.Add(newMealEntry);
             }
         
         return mealEntriesFull;
+    }
+
+    private async Task<Nutritions> NutritionsFromMealEntryItems(List<MealEntryFoodItem> mealEntryFoodItems, List<MealEntryRecipe> mealEntryRecipes)
+    {
+        
+        var nutritions = new Nutritions
+        {   
+            CalorieAmount = mealEntryFoodItems.Sum(x => x.Nutritions.CalorieAmount *  x.WeightGrams / 100)
+                            + mealEntryRecipes.Sum(x => x.Nutritions.CalorieAmount * x.WeightGrams / 100),
+            
+            Carbohydrates = mealEntryFoodItems.Sum(x => x.Nutritions.Carbohydrates *  x.WeightGrams / 100)
+                            + mealEntryRecipes.Sum(x => x.Nutritions.Carbohydrates * x.WeightGrams / 100),
+            
+            Fat = mealEntryFoodItems.Sum(x => x.Nutritions.Fat *  x.WeightGrams / 100)
+                            + mealEntryRecipes.Sum(x => x.Nutritions.Fat * x.WeightGrams / 100),
+            
+            Protein = mealEntryFoodItems.Sum(x => x.Nutritions.Protein *  x.WeightGrams / 100)
+                            + mealEntryRecipes.Sum(x => x.Nutritions.Protein * x.WeightGrams / 100),
+                    
+        };
+        
+        return nutritions;
     }
     
     private async Task<MealEntry> GetMealEntry(DateTime? consumedAt, int userId, int? mealTypeId)
