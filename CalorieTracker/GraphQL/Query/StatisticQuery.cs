@@ -1,49 +1,29 @@
 ﻿using CalorieTracker.Graphql;
 using CalorieTracker.GraphQL.Types;
 using CalorieTracker.Models;
+using CalorieTracker.Repositories;
 using GraphQL;
 using GraphQL.Types;
 
 namespace CalorieTracker.GraphQL.Query;
 
-public class StatisticQuery : ObjectGraphType<object>
+public class StatisticQuery: ObjectGraphType<object>
 {
-    public StatisticQuery()
+    public StatisticQuery(IStatisticRepository statisticRepository)
     {
-        Field<ListGraphType<StatisticType>>("statistic")
+        Field<ListGraphType<StatisticType>>("daily")
             .Argument<NonNullGraphType<DateGraphType>>("from")
             .Argument<DateGraphType>("to")
             .ResolveAsync(async context =>
             {
+                var userId = context.GetUserId();
+                
                 var dateFrom = context.GetArgument<DateTime>("from");
                 var dateTo = context.GetArgument<DateTime?>("to");
                 
-                var datesList = new List<DateTime>();
+                if(dateTo is null) dateTo = DateTime.Now;
 
-                for (DateTime i = dateFrom; i <= dateTo; i = i.AddDays(1))
-                {
-                    datesList.Add(i);
-                }
-                
-                var stats = new List<Statistic>();
-
-                foreach (var date in datesList)
-                {
-                    stats.Add(new Statistic
-                    {
-                        Date = date,
-                        Nutritions = new Nutritions
-                        {
-                            CalorieAmount = Random.Shared.Next(1000, 2000),
-                            Carbohydrates = Random.Shared.Next(100, 200),
-                            Fat = Random.Shared.Next(10, 200),
-                            Protein = Random.Shared.Next(10, 200)
-                        }
-                    });
-                }
-                
-                
-                return stats;
+                return await statisticRepository.GetByDateRangeAsync(userId, dateFrom, dateTo.Value);
             });
     }
 }

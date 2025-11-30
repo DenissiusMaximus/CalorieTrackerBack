@@ -3,6 +3,7 @@
 public class FoodEntryDto
 {
     public int MealEntryId { get; set; }
+    public DateTime MealEntryConsumedAt { get; set; }
     public int FoodEntryId { get; set; }
     public decimal FoodEntryWeightGrams { get; set; }
     public int FoodItemId { get; set; }

@@ -18,6 +18,7 @@ public class RecipeEntryRepository : IRecipeEntryRepository
         var sql = @"
             SELECT
                 me.id            AS MealEntryId,
+                me.consumed_at   AS MealEntryConsumedAt,
                 
                 re.id             AS RecipeEntryId,
                 re.weight_grams   AS RecipeEntryWeightGrams,

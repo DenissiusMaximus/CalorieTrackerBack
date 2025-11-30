@@ -8,6 +8,7 @@ namespace CalorieTracker.Utility
         {
             return Math.Round(proteint * 4 + carb * 4 + fat * 9, 2);
         }
+        
         public static Nutrient GetNutrientAmount(decimal calorieAmount)
         {
             var protein = calorieAmount * 0.30m / 4;
@@ -55,6 +56,28 @@ namespace CalorieTracker.Utility
             }
 
             return result;
+        }
+        
+        public static Nutritions NutritionsFromMealEntryItems(List<MealEntryFoodItem> mealEntryFoodItems, List<MealEntryRecipe> mealEntryRecipes)
+        {
+        
+            var nutritions = new Nutritions
+            {   
+                CalorieAmount = mealEntryFoodItems.Sum(x => x.Nutritions.CalorieAmount *  x.WeightGrams / 100)
+                                + mealEntryRecipes.Sum(x => x.Nutritions.CalorieAmount * x.WeightGrams / 100),
+            
+                Carbohydrates = mealEntryFoodItems.Sum(x => x.Nutritions.Carbohydrates *  x.WeightGrams / 100)
+                                + mealEntryRecipes.Sum(x => x.Nutritions.Carbohydrates * x.WeightGrams / 100),
+            
+                Fat = mealEntryFoodItems.Sum(x => x.Nutritions.Fat *  x.WeightGrams / 100)
+                      + mealEntryRecipes.Sum(x => x.Nutritions.Fat * x.WeightGrams / 100),
+            
+                Protein = mealEntryFoodItems.Sum(x => x.Nutritions.Protein *  x.WeightGrams / 100)
+                          + mealEntryRecipes.Sum(x => x.Nutritions.Protein * x.WeightGrams / 100),
+                    
+            };
+        
+            return nutritions;
         }
     }
 }

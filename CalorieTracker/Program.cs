@@ -40,6 +40,7 @@ builder.Services.AddScoped<IRecipeEntryRepository, RecipeEntryRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IFoodItemFullRepository, FoodItemFullRepository>();
 builder.Services.AddScoped<ITokenBlacklistRepository, TokenBlacklistRepository>();
+builder.Services.AddScoped<IStatisticRepository, StatisticRepository>();
 
 builder.Services.AddScoped<ISchema, AppSchema>(services => new AppSchema(services));
 

@@ -18,6 +18,7 @@ namespace CalorieTracker.Repositories
             var sql = @"
                 SELECT
                     me.id            AS MealEntryId,
+                    me.consumed_at   AS MealEntryConsumedAt,
                     
                     fe.id            AS FoodEntryId,
                     fe.weight_grams  AS FoodEntryWeightGrams,
