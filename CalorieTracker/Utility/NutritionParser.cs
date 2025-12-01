@@ -63,17 +63,17 @@ namespace CalorieTracker.Utility
         
             var nutritions = new Nutritions
             {   
-                CalorieAmount = mealEntryFoodItems.Sum(x => x.Nutritions.CalorieAmount *  x.WeightGrams / 100)
-                                + mealEntryRecipes.Sum(x => x.Nutritions.CalorieAmount * x.WeightGrams / 100),
+                CalorieAmount = mealEntryFoodItems.Sum(x => x.Nutritions.CalorieAmount)
+                                + mealEntryRecipes.Sum(x => x.Nutritions.CalorieAmount),
             
-                Carbohydrates = mealEntryFoodItems.Sum(x => x.Nutritions.Carbohydrates *  x.WeightGrams / 100)
-                                + mealEntryRecipes.Sum(x => x.Nutritions.Carbohydrates * x.WeightGrams / 100),
+                Carbohydrates = mealEntryFoodItems.Sum(x => x.Nutritions.Carbohydrates)
+                                + mealEntryRecipes.Sum(x => x.Nutritions.Carbohydrates),
             
-                Fat = mealEntryFoodItems.Sum(x => x.Nutritions.Fat *  x.WeightGrams / 100)
-                      + mealEntryRecipes.Sum(x => x.Nutritions.Fat * x.WeightGrams / 100),
+                Fat = mealEntryFoodItems.Sum(x => x.Nutritions.Fat)
+                      + mealEntryRecipes.Sum(x => x.Nutritions.Fat),
             
-                Protein = mealEntryFoodItems.Sum(x => x.Nutritions.Protein *  x.WeightGrams / 100)
-                          + mealEntryRecipes.Sum(x => x.Nutritions.Protein * x.WeightGrams / 100),
+                Protein = mealEntryFoodItems.Sum(x => x.Nutritions.Protein)
+                          + mealEntryRecipes.Sum(x => x.Nutritions.Protein),
                     
             };
         
