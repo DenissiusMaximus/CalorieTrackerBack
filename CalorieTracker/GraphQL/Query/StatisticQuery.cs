@@ -21,9 +21,18 @@ public class StatisticQuery: ObjectGraphType<object>
                 var dateFrom = context.GetArgument<DateTime>("from");
                 var dateTo = context.GetArgument<DateTime?>("to");
                 
-                if(dateTo is null) dateTo = DateTime.Now;
+                if(dateTo is null) 
+                    dateTo = DateTime.Now;
 
                 return await statisticRepository.GetByDateRangeAsync(userId, dateFrom, dateTo.Value);
+            });
+        
+        Field<ListGraphType<StatisticType>>("lastYear")
+            .ResolveAsync(async context =>
+            {
+                var userId = context.GetUserId();
+                
+                return await statisticRepository.GetByLastYear(userId);
             });
     }
 }
