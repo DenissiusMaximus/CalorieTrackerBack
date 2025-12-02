@@ -112,8 +112,23 @@ public class UserMutation : ObjectGraphType<Object>
                 
                 return blackListRefresh.Value && blackListAccess.Value;
             });
-        
-        
+
+        Field<UserType>("changeLogin")
+           .Arguments(new QueryArguments(
+               new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "login" },
+               new QueryArgument<NonNullGraphType<StringGraphType>> { Name = "password" }
+           ))
+           .ResolveAsync(async context =>
+           {
+               var login = context.GetArgument<string>("login");
+               var password = context.GetArgument<string>("password");
+
+               var userId = context.GetUserId();
+
+               return await userRepo.ChangeLogin(login, password, userId);
+           });
+
+
         //TEST
         Field<StringGraphType>("getUserId")
             .ResolveAsync(async context =>
