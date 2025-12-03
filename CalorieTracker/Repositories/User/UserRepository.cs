@@ -60,24 +60,17 @@ public class UserRepository : IUserRepository
         return null;
     }
 
-    public async Task<User?> DeleteUser(string login, string password)
+    public async Task<bool?> DeleteUser(int userId)
     {
-        if (await ValidateUser(login, password) is null)
-            throw new Exception("Invalid password");
+        var sql = "DELETE FROM [User] WHERE id = @userId";
 
-        var sql = "DELETE FROM [User] WHERE login = @login";
+        var result = await _db.ExecuteAsync(sql, new { userId });
 
-        var result = await _db.ExecuteAsync(sql, new { login });
-
-        return result > 0 ? await GetByLogin(login) : null;
+        return result > 0;
     }
 
-    public async Task<User?> ChangeLogin(string login, string password, int userId)
+    public async Task<User?> ChangeLogin(string login, int userId)
     {
-        var user = await GetById(userId);
-        if (user is null || await ValidateUser(user.Login, password) is null)
-            return null;
-
         var sql = "UPDATE [User] SET login = @login WHERE id = @userId";
 
         var result = await _db.ExecuteAsync(sql, new { login, userId });
