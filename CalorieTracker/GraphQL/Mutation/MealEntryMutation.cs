@@ -54,7 +54,8 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 new QueryArgument<IntGraphType>{ Name = "mealTypeId" },
                 new QueryArgument<NonNullGraphType<DecimalGraphType>>{ Name = "weightGrams" },
                 new QueryArgument<DateGraphType>{ Name = "consumedAt" },
-                new QueryArgument<NonNullGraphType<IntGraphType>>{ Name = "fatSecretId" }
+                new QueryArgument<NonNullGraphType<IntGraphType>>{ Name = "fatSecretId" },
+                new QueryArgument<NonNullGraphType<EnumerationGraphType<MealEntryItemType>>>{ Name = "type" }
             )).ResolveAsync(async context =>
             {
                 var userId = 2;
@@ -63,8 +64,9 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 var weightGrams = context.GetArgument<decimal>("weightGrams");
                 var consumedAt = context.GetArgument<DateTime?>("consumedAt");
                 var fatSecretId = context.GetArgument<int>("fatSecretId");
+                var type = context.GetArgument<MealEntryItemType>("type");
                     
-                var res = await mealEntryFullRepo.CreateAsync(consumedAt, userId, fatSecretId, mealTypeId, weightGrams);
+                var res = await mealEntryFullRepo.CreateAsync(consumedAt, userId, fatSecretId, mealTypeId, weightGrams, type);
                 
                 return res;
             });

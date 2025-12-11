@@ -2,6 +2,12 @@
 
 namespace CalorieTracker.Repositories;
 
+public enum MealEntryItemType
+{
+    FoodItem,
+    Recipe
+}
+
 public interface IMealEntryFullRepository
 {
     Task<List<MealEntryFull>?> GetByUserIdAsync(int userId);
@@ -9,7 +15,7 @@ public interface IMealEntryFullRepository
     Task<List<MealEntryFull>?> GetByDateAsync(int userId, DateTime date);
     
     Task<bool> CreateAsync(DateTime? consumedAt, int userId, int fatSecretId, int? mealTypeId,
-        decimal weightGrams);
+        decimal weightGrams, MealEntryItemType type);
 
     Task<bool> CreateAsync(DateTime? consumedAt, int userId, FoodItem mealEntryItem, int? mealTypeId,
         decimal weightGrams);

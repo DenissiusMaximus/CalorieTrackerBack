@@ -29,38 +29,43 @@ public class MealEntryFullRepository(
     }
 
     public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, int fatSecretId, int? mealTypeId,
-        decimal weightGrams)
+        decimal weightGrams, MealEntryItemType type)
     {
-        var searchfood = await fatSecretService.SearchFoodById(fatSecretId);
-        if (searchfood is null)
+        bool res = false;
+
+        if (type == MealEntryItemType.FoodItem)
+        {
+            var searchfood = await fatSecretService.SearchFoodById(fatSecretId);
+            if (searchfood is null)
+                return false;
+        
+            var searchRecipe = await fatSecretService.SearchRecipe(fatSecretId);
+        
+            var foodItemFull = new FoodItemFull
+            {
+                Name = searchfood.FoodName,
+                ExternalId = fatSecretId,
+                UserId = userId,
+                CalorieAmount = searchfood.Nutrition.CalorieAmount,
+                Carbohydrates = searchfood.Nutrition.Carbohydrates,
+                Fat = searchfood.Nutrition.Fat,
+                Protein = searchfood.Nutrition.Protein
+            };
+
+            var foodItem = await foodItemFullRepo.CreateAsync(foodItemFull);
+
+            res = await CreateAsync(consumedAt, userId, foodItem.FoodItem, mealTypeId, weightGrams); 
+        }
+        else
+        {
+            var searchRecipe = await fatSecretService.SearchRecipe(fatSecretId);
+            if (searchRecipe is null)
+                return false;
+
             return false;
-
-        var foodItemFull = new FoodItemFull
-        {
-            Name = searchfood.FoodName,
-            ExternalId = fatSecretId,
-            UserId = userId,
-            CalorieAmount = searchfood.Nutrition.CalorieAmount,
-            Carbohydrates = searchfood.Nutrition.Carbohydrates,
-            Fat = searchfood.Nutrition.Fat,
-            Protein = searchfood.Nutrition.Protein
-        };
-
-        var foodItem = await foodItemFullRepo.CreateAsync(foodItemFull);
+        }
         
-        var mealEntry = await GetMealEntry(consumedAt, userId, mealTypeId);
-        
-        var newFoodEntry = new FoodEntry
-        {
-            UserId = userId,
-            FoodItemId = foodItem.FoodItem.Id,
-            MealEntryId = mealEntry.Id,
-            WeightGrams = weightGrams
-        };
-        
-        var res = await foodEntryRepo.CreateAsync(newFoodEntry);
-        
-        return res is not null;
+        return res;
     }
 
     public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, FoodItem mealEntryItem, int? mealTypeId,
