@@ -7,10 +7,13 @@ namespace CalorieTracker.Services.FatSecretAPI
         private readonly string _clientId = "";
         private readonly string _clientSecret = "";
 
-        public FatSecretTokenService(IConfiguration config)
+        public FatSecretTokenService(string clientId, string clientSecret)
         {
-            _clientId = config["FatSecret:ClientId"];
-            _clientSecret = config["FatSecret:ClientSecret"];
+            _clientId = clientId;
+            _clientSecret = clientSecret;
+            
+            // _clientId = config["FatSecret:ClientId"];
+            // _clientSecret = config["FatSecret:ClientSecret"];
         }
 
         public async Task<string> Generate()

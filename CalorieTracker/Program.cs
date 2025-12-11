@@ -16,6 +16,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpContextAccessor();
 
+builder.Services.AddScoped<FatSecretTokenService>(sp =>
+{
+    var config = builder.Configuration;
+    var clientId = config["FatSecret:ClientId"];
+    var clientSecret = config["FatSecret:ClientSecret"];
+    return new FatSecretTokenService(clientId!, clientSecret!);
+});
+builder.Services.AddScoped<FatSecretService>();
+
 builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<IDbConnectionFactory, SqlConnectionFactory>();
@@ -67,8 +76,6 @@ builder.Services.AddGraphQL(b => b
             UserId = userId
         };
     }));
-
-builder.Services.AddTransient<FatSecretTokenService>();
 
 builder.Services.AddCors(options =>
 {

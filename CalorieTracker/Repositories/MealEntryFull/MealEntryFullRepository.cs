@@ -2,6 +2,7 @@
 using CalorieTracker.Repositories.Nutrition;
 using System;
 using System.Data;
+using CalorieTracker.Services.FatSecretAPI;
 using CalorieTracker.Utility;
 using Microsoft.JSInterop.Infrastructure;
 
@@ -11,7 +12,9 @@ public class MealEntryFullRepository(
     IMealEntryRepository mealEntryRepo,
     IFoodEntryRepository foodEntryRepo,
     IRecipeEntryRepository recipeEntryRepo,
-    IMealTypeRepository mealTypeRepo)
+    IMealTypeRepository mealTypeRepo,
+    FatSecretService fatSecretService,
+    IFoodItemFullRepository foodItemFullRepo)
     : IMealEntryFullRepository
 {
     public async Task<bool> DeleteAsync(int mealEntryId, int userId)
@@ -25,21 +28,38 @@ public class MealEntryFullRepository(
         return await mealEntryRepo.DeleteAsync(id);
     }
 
-    public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, string fatSecretId, int? mealTypeId,
+    public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, int fatSecretId, int? mealTypeId,
         decimal weightGrams)
     {
+        var searchfood = await fatSecretService.SearchFoodById(fatSecretId);
+        if (searchfood is null)
+            return false;
+
+        var foodItemFull = new FoodItemFull
+        {
+            Name = searchfood.FoodName,
+            ExternalId = fatSecretId,
+            UserId = userId,
+            CalorieAmount = searchfood.Nutrition.CalorieAmount,
+            Carbohydrates = searchfood.Nutrition.Carbohydrates,
+            Fat = searchfood.Nutrition.Fat,
+            Protein = searchfood.Nutrition.Protein
+        };
+
+        var foodItem = await foodItemFullRepo.CreateAsync(foodItemFull);
+        
         var mealEntry = await GetMealEntry(consumedAt, userId, mealTypeId);
         
         var newFoodEntry = new FoodEntry
         {
             UserId = userId,
-            FoodItemId = 1,
+            FoodItemId = foodItem.FoodItem.Id,
             MealEntryId = mealEntry.Id,
             WeightGrams = weightGrams
         };
         
         var res = await foodEntryRepo.CreateAsync(newFoodEntry);
-
+        
         return res is not null;
     }
 

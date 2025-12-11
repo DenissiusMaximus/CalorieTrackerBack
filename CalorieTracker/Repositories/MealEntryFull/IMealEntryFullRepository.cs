@@ -8,7 +8,7 @@ public interface IMealEntryFullRepository
     Task<List<MealEntryFull>?> GetByIdAsync(IEnumerable<int> ids, int userId);
     Task<List<MealEntryFull>?> GetByDateAsync(int userId, DateTime date);
     
-    Task<bool> CreateAsync(DateTime? consumedAt, int userId, string fatSecretId, int? mealTypeId,
+    Task<bool> CreateAsync(DateTime? consumedAt, int userId, int fatSecretId, int? mealTypeId,
         decimal weightGrams);
 
     Task<bool> CreateAsync(DateTime? consumedAt, int userId, FoodItem mealEntryItem, int? mealTypeId,

@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json.Linq;
 using System.Net.Http.Headers;
+using CalorieTracker.Models;
 
 namespace CalorieTracker.Services.FatSecretAPI
 {
@@ -64,11 +65,13 @@ namespace CalorieTracker.Services.FatSecretAPI
                 return null;
             }
 
-            return ParseFoodFromJson(food);
+            var res = ParseFoodFromJson(food);
+
+            return res;
         }
 
 
-        private FoodAPI? ParseFoodFromJson(JToken food)
+        private FoodAPI ParseFoodFromJson(JToken food)
         {
             var id = Convert.ToInt32(food["food_id"]);
             var foodName = food["food_name"]?.ToString();
@@ -97,13 +100,23 @@ namespace CalorieTracker.Services.FatSecretAPI
                 return null;
             }
 
-            return new FoodAPI
+            var nutrition = new Nutritions
+            {
+                CalorieAmount = Convert.ToDecimal(serving100g["calories"]),
+                Carbohydrates = Convert.ToDecimal(serving100g["carbohydrate"]),
+                Fat = Convert.ToDecimal(serving100g["fat"]),
+                Protein = Convert.ToDecimal(serving100g["protein"])
+            };
+            
+            var res = new FoodAPI
             {
                 Id = id,
                 FoodName = foodName,
                 ImageUrl = imageUrl,
-                CalorieAmount = Convert.ToDecimal(serving100g["calories"])
+                Nutrition = nutrition
             };
+
+            return res;
         }
 
 

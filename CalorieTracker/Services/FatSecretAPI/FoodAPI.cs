@@ -1,4 +1,6 @@
-﻿namespace CalorieTracker.Services.FatSecretAPI
+﻿using CalorieTracker.Models;
+
+namespace CalorieTracker.Services.FatSecretAPI
 {
     public class FoodAPI
     {
@@ -8,6 +10,6 @@
 
         public string? ImageUrl { get; set; }
 
-        public decimal CalorieAmount { get; set; }
+        public Nutritions Nutrition { get; set; }
     }
 }
