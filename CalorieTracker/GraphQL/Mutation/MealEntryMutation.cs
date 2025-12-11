@@ -49,6 +49,26 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 return await foodEntryRepo.DeleteAsync(id, userId);
             });
         
+        Field<BooleanGraphType>("addMealEntryByFatSecretId")
+            .Arguments(new QueryArguments(
+                new QueryArgument<IntGraphType>{ Name = "mealTypeId" },
+                new QueryArgument<NonNullGraphType<DecimalGraphType>>{ Name = "weightGrams" },
+                new QueryArgument<DateGraphType>{ Name = "consumedAt" },
+                new QueryArgument<NonNullGraphType<StringGraphType>>{ Name = "fatSecretId" }
+            )).ResolveAsync(async context =>
+            {
+                var userId = context.GetUserId();
+                
+                var mealTypeId = context.GetArgument<int?>("mealTypeId");
+                var weightGrams = context.GetArgument<decimal>("weightGrams");
+                var consumedAt = context.GetArgument<DateTime?>("consumedAt");
+                var fatSecretId = context.GetArgument<string>("fatSecretId");
+                    
+                var res = await mealEntryFullRepo.CreateAsync(consumedAt, userId, fatSecretId, mealTypeId, weightGrams);
+                
+                return res;
+            });
+        
         Field<BooleanGraphType>("addMealEntry")
             .Arguments(new QueryArguments(
                 new QueryArgument<NonNullGraphType<MealEntryInputType>> { Name = "mealEntryInput" }

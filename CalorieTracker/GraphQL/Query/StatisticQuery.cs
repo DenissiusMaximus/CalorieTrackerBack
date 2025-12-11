@@ -24,15 +24,22 @@ public class StatisticQuery: ObjectGraphType<object>
                 if(dateTo is null) 
                     dateTo = DateTime.Now;
 
-                return await statisticRepository.GetByDateRangeAsync(userId, dateFrom, dateTo.Value);
+                var res = await statisticRepository.GetByDateRangeAsync(userId, dateFrom, dateTo.Value);
+
+                res?.Sort((a, b) => a.Date.CompareTo(b.Date));
+                
+                return res;
             });
         
         Field<ListGraphType<StatisticType>>("lastYear")
             .ResolveAsync(async context =>
             {
                 var userId = context.GetUserId();
+
+                var res = await statisticRepository.GetByLastYear(userId);
                 
-                return await statisticRepository.GetByLastYear(userId);
+                res?.Sort((a, b) => a.Date.CompareTo(b.Date));
+                return res;
             });
     }
 }

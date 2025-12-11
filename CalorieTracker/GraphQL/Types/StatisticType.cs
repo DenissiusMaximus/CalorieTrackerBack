@@ -9,5 +9,6 @@ public class StatisticType : ObjectGraphType<Statistic>
     {
         Field(x => x.Date);
         Field<NutritionsType>("nutritions", resolve: context => context.Source.Nutritions);
+        Field(x => x.CalorieLimit, nullable: true);
     }
 }

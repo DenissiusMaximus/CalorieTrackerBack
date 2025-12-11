@@ -25,6 +25,24 @@ public class MealEntryFullRepository(
         return await mealEntryRepo.DeleteAsync(id);
     }
 
+    public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, string fatSecretId, int? mealTypeId,
+        decimal weightGrams)
+    {
+        var mealEntry = await GetMealEntry(consumedAt, userId, mealTypeId);
+        
+        var newFoodEntry = new FoodEntry
+        {
+            UserId = userId,
+            FoodItemId = 1,
+            MealEntryId = mealEntry.Id,
+            WeightGrams = weightGrams
+        };
+        
+        var res = await foodEntryRepo.CreateAsync(newFoodEntry);
+
+        return res is not null;
+    }
+
     public async Task<bool> CreateAsync(DateTime? consumedAt, int userId, FoodItem mealEntryItem, int? mealTypeId,
         decimal weightGrams)
     {

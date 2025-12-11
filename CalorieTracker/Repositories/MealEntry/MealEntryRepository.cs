@@ -41,13 +41,14 @@ public class MealEntryRepository : IMealEntryRepository
         return await _db.QueryAsync<MealEntry>(sql, new { userId });
     }
 
-    public async Task<IEnumerable<MealEntry>> GetByDateRange(int userId, DateTime from, DateTime to)
+    public async Task<IEnumerable<MealEntry?>> GetByDateRange(int userId, DateTime from, DateTime to)
     {
         var sql =
             @"SELECT id, user_id AS UserId, meal_type_id AS MealTypeId, consumed_at AS ConsumedAt
             FROM Meal_Entry
             WHERE user_id = @userId
-            AND CAST(consumed_at AS date) BETWEEN @from AND @to";
+            AND consumed_at >= @from
+            AND consumed_at < DATEADD(day, 1, @to)";
 
         return await _db.QueryAsync<MealEntry>(sql, new { userId, from, to });
     }

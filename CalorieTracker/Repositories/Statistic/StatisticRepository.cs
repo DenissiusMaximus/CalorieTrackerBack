@@ -6,7 +6,8 @@ public class StatisticRepository(
     IMealEntryFullRepository mealEntryFullRepo,
     IMealEntryRepository mealEntryRepo,
     IFoodEntryRepository foodEntryRepo,
-    IRecipeEntryRepository recipeEntryRepo) : IStatisticRepository
+    IRecipeEntryRepository recipeEntryRepo,
+    ICalorieLimitRepository calorieLimitRepository) : IStatisticRepository
 {
     public async Task<List<Statistic>?> GetByDateRangeAsync(int userId, DateTime dateFrom, DateTime dateTo)
     {
@@ -47,6 +48,7 @@ public class StatisticRepository(
 
         var foodEntries = await foodEntryRepo.GetByMealEntryIdAsync(idList, userId);
         var recipeEntries = await recipeEntryRepo.GetByMealEntryIdAsync(idList, userId);
+        var calorieLimits = await calorieLimitRepository.GetByUserId(userId);
 
         var foodProjected = foodEntries.Select(f => new
         {
@@ -84,11 +86,17 @@ public class StatisticRepository(
         var statisticList = new List<Statistic>();
 
         foreach (var (date, nutritions) in nutritionsByDate)
+        {
+            var calorieLimit = calorieLimits
+                .FirstOrDefault(x => x.CreatedAt != null && x.CreatedAt.Value.Date == date.Date);
+            
             statisticList.Add(new Statistic
             {
                 Date = date,
-                Nutritions = nutritions
+                Nutritions = nutritions,
+                CalorieLimit = calorieLimit?.Calorie
             });
+        }
 
         return statisticList;
     }
