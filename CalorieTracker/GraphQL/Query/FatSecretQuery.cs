@@ -19,7 +19,7 @@ public class FatSecretQuery: ObjectGraphType<object>
                 return res;
             });
         
-        Field<ListGraphType<FoodItemFullType>>("searchFoodItem")
+        Field<ListGraphType<FoodItemFullType>>("searchFood")
             .Argument<StringGraphType>("search").ResolveAsync(async context =>
             {
                 var search = context.GetArgument<string?>("search", null);
