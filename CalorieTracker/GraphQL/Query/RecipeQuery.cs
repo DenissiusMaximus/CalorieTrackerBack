@@ -10,7 +10,8 @@ namespace CalorieTracker.GraphQL
     {
         public RecipeQuery(IRecipeRepository recipeRepository)
         {
-            Field<ListGraphType<RecipeType>>("recipes").Argument<StringGraphType>("search").ResolveAsync(async context =>
+            Field<ListGraphType<RecipeType>>("recipes")
+                .Argument<StringGraphType>("search").ResolveAsync(async context =>
             {
                 var userId = context.GetUserId();
                 var search = context.GetArgument<string?>("search", null);
@@ -18,19 +19,22 @@ namespace CalorieTracker.GraphQL
                 return await recipeRepository.GetAllAsync(context.GetUserId(), search);
             });
 
-            Field<RecipeType>("recipe").Argument<NonNullGraphType<IntGraphType>>("recipeId").ResolveAsync(async context =>
+            Field<RecipeType>("recipe")
+                .Argument<NonNullGraphType<IntGraphType>>("recipeId").ResolveAsync(async context =>
             {
                 var recipeId = context.GetArgument<int>("recipeId");
                 return await recipeRepository.GetByIdAsync(recipeId);
             });
 
-            Field<ListGraphType<IngredientType>>("recipeIngredients").Argument<NonNullGraphType<IntGraphType>>("recipeId").ResolveAsync(async context =>
+            Field<ListGraphType<IngredientType>>("recipeIngredients")
+                .Argument<NonNullGraphType<IntGraphType>>("recipeId").ResolveAsync(async context =>
             {
                 var recipeId = context.GetArgument<int>("recipeId");
                 return await recipeRepository.GetIngredientsAsync(recipeId);
             });
 
-            Field<IngredientType>("recipeIngredient").Argument<NonNullGraphType<IntGraphType>>("recipeId").Argument<NonNullGraphType<IntGraphType>>("ingredientId").ResolveAsync(async context =>
+            Field<IngredientType>("recipeIngredient")
+                .Argument<NonNullGraphType<IntGraphType>>("recipeId").Argument<NonNullGraphType<IntGraphType>>("ingredientId").ResolveAsync(async context =>
             {
                 var recipeId = context.GetArgument<int>("recipeId");
                 var ingredientId = context.GetArgument<int>("ingredientId");

@@ -123,20 +123,17 @@ namespace CalorieTracker.Services.FatSecretAPI
             {
                 FoodItem = new FoodItem()
                 {
-                    Id = id,
                     Name = foodName,
                     CreatedAt = DateTime.Now,
                     ExternalId = id
                 },
                 Calorie = new Calorie()
                 {
-                    Id = Convert.ToInt32(serving100g["serving_id"]),
                     CalorieAmount = Convert.ToDecimal(serving100g["calories"]),
                     FoodItemId = id
                 },
                 Nutrient = new Nutrient()
                 {
-                    Id = Convert.ToInt32(serving100g["serving_id"]),
                     Fat = Convert.ToDecimal(serving100g["fat"]),
                     Protein = Convert.ToDecimal(serving100g["protein"]),
                     Carbohydrates = Convert.ToDecimal(serving100g["carbohydrate"]),

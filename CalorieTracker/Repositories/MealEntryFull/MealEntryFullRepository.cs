@@ -14,7 +14,8 @@ public class MealEntryFullRepository(
     IRecipeEntryRepository recipeEntryRepo,
     IMealTypeRepository mealTypeRepo,
     FatSecretService fatSecretService,
-    IFoodItemFullRepository foodItemFullRepo)
+    IFoodItemFullRepository foodItemFullRepo,
+    IRecipeRepository recipeRepo)
     : IMealEntryFullRepository
 {
     public async Task<bool> DeleteAsync(int mealEntryId, int userId)
@@ -39,17 +40,15 @@ public class MealEntryFullRepository(
             if (searchfood is null)
                 return false;
         
-            var searchRecipe = await fatSecretService.SearchRecipe(fatSecretId);
-        
             var foodItemFull = new FoodItemFull
             {
-                Name = searchfood.FoodName,
+                Name = searchfood.FoodItem.Name,
                 ExternalId = fatSecretId,
                 UserId = userId,
-                CalorieAmount = searchfood.Nutrition.CalorieAmount,
-                Carbohydrates = searchfood.Nutrition.Carbohydrates,
-                Fat = searchfood.Nutrition.Fat,
-                Protein = searchfood.Nutrition.Protein
+                CalorieAmount = searchfood.Calorie?.CalorieAmount,
+                Carbohydrates = searchfood?.Nutrient?.Carbohydrates,
+                Fat = searchfood?.Nutrient?.Fat,
+                Protein = searchfood?.Nutrient?.Protein
             };
 
             var foodItem = await foodItemFullRepo.CreateAsync(foodItemFull);
@@ -58,11 +57,46 @@ public class MealEntryFullRepository(
         }
         else
         {
-            var searchRecipe = await fatSecretService.SearchRecipe(fatSecretId);
+            var searchRecipe = await fatSecretService.SearchRecipeById(fatSecretId);
             if (searchRecipe is null)
                 return false;
+            
+            var ingredients = searchRecipe.Ingredients.ToList();
+            List<Ingredient> newIngredients = new();
 
-            return false;
+            foreach (var ingredient in ingredients)
+            {
+                var foodItemFull = new FoodItemFull
+                {
+                    Name = ingredient.FoodItem.Name,
+                    ExternalId = ingredient.FoodItem.ExternalId,
+                    UserId = userId,
+                    //TODO
+                    CalorieAmount = 0,
+                    Carbohydrates = 0,
+                    Fat = 0,
+                    Protein = 0
+                };
+                
+                //TODO
+                var newFoodItem = await foodItemFullRepo.CreateAsync(foodItemFull);
+                ingredient.FoodItem = newFoodItem.FoodItem;
+                newIngredients.Add(ingredient);
+            }
+
+            var recipe = new Recipe
+            {
+                Name = searchRecipe.Name,
+                Description = searchRecipe.Description,
+                UserId = userId,
+                Ingredients = newIngredients,
+                CreatedAt = DateTime.Now
+            };
+            
+            
+            
+            var recipeItem = await recipeRepo.CreateAsync(recipe);
+            res = await CreateAsync(consumedAt, userId, recipeItem, mealTypeId, weightGrams);
         }
         
         return res;

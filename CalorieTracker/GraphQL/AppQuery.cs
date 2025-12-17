@@ -20,5 +20,6 @@ public class AppQuery : ObjectGraphType<Object>
         Field<UserQuery>("user").Resolve(context => new { });
         Field<FoodItemFullQuery>("foodItemFull").Resolve(context => new { });
         Field<StatisticQuery>("statistics").Resolve(context => new { });
+        Field<FatSecretQuery>("fatSecret").Resolve(context => new { });
     }
 }

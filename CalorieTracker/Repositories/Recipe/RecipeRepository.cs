@@ -34,6 +34,7 @@ namespace CalorieTracker.Repositories
                 foreach (var ingridient in recipe.Ingredients)
                 {
                     ingridient.RecipeId = recipe.Id;
+                    ingridient.FoodItemId = ingridient.FoodItem.Id;
                 }
 
                 string iSql = @"INSERT INTO Ingredient (recipe_id, food_item_id, weight_grams)
