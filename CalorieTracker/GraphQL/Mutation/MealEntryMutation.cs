@@ -58,7 +58,7 @@ public class MealEntryMutation : ObjectGraphType<Object>
                 new QueryArgument<NonNullGraphType<EnumerationGraphType<MealEntryItemType>>>{ Name = "type" }
             )).ResolveAsync(async context =>
             {
-                var userId = 2;
+                var userId = context.GetUserId();
                 
                 var mealTypeId = context.GetArgument<int?>("mealTypeId");
                 var weightGrams = context.GetArgument<decimal>("weightGrams");
